@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-v4/
+dist-standalone/
+.vercel/
+.vercel-tmp/
+.backups/
+.ssh/
+*.log
+*.local
+vercel-project-api*.json

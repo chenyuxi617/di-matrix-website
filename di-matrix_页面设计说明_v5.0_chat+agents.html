@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>di-matrix.ai · 页面设计说明 · Chat + Agents 专项 · v5.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Geist:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#F4F1EA; --ink:#181715; --ink-soft:#4A4640; --ink-mute:#7A746A;
+  --rule:#C4BCA9; --rule-soft:#E0DACB; --accent:#0E5FFF; --accent-soft:#4B82FF;
+  --tag-pale:#EAE3D2; --good:#2D6A3F; --warn:#B47A12; --risk:#A53224;
+  --blue:#0E5FFF; --blue-deep:#0A3B99; --purple:#5B2C82; --card:#FBF9F3;
+  --dark:#1F1B16; --dark-ink:#F0EBE0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'Geist',-apple-system,BlinkMacSystemFont,sans-serif;font-size:clamp(13px,1vw + 0.3rem,15px);line-height:1.7;padding:clamp(40px,6vw,80px) clamp(16px,5vw,64px);position:relative;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(24,23,21,0.06) 1px,transparent 0);background-size:22px 22px;pointer-events:none;z-index:0}
+.container{max-width:1100px;margin:0 auto;position:relative;z-index:1}
+.meta-line{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-mute);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:16px}
+h1.doc-title{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:clamp(34px,4.5vw,54px);line-height:1.08;letter-spacing:-0.02em;margin-bottom:14px}
+h1.doc-title em{font-style:italic;color:var(--accent);font-weight:400}
+.deck{font-family:'Fraunces',Georgia,serif;font-weight:400;font-style:italic;font-size:clamp(15px,1.4vw,19px);color:var(--ink-soft);margin-bottom:28px;max-width:820px;line-height:1.5}
+.doc-meta{display:flex;gap:32px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-mute);padding:14px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:56px}
+.doc-meta div span{color:var(--ink);margin-left:6px}
+.toc{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:24px 28px;margin-bottom:56px}
+.toc-label{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.14em;color:var(--ink-mute);margin-bottom:12px;text-transform:uppercase}
+.toc-list{list-style:none;padding:0;columns:2;column-gap:36px}
+.toc-list li{padding:5px 0;font-size:13px;break-inside:avoid}
+.toc-list li a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
+.toc-list li a:hover{border-bottom-color:var(--accent)}
+.toc-num{font-family:'JetBrains Mono',monospace;color:var(--ink-mute);font-size:11px;margin-right:8px}
+section{padding:52px 0;border-bottom:1px solid var(--rule)}
+section:last-of-type{border-bottom:none}
+.sec-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-mute);letter-spacing:0.16em;margin-bottom:10px}
+h2{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:clamp(26px,3vw,36px);line-height:1.18;letter-spacing:-0.015em;margin-bottom:8px}
+h2 .accent{color:var(--accent)}
+.sec-lede{font-family:'Fraunces',Georgia,serif;font-style:italic;font-size:clamp(14px,1.2vw,17px);color:var(--ink-soft);margin-bottom:32px;max-width:820px;line-height:1.5}
+h3{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(17px,1.6vw,21px);margin:36px 0 14px 0;letter-spacing:-0.01em}
+h3 .marker{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;color:var(--ink-mute);margin-right:12px;letter-spacing:0.06em}
+h4{font-family:'Geist',sans-serif;font-weight:600;font-size:15px;margin:20px 0 10px 0;color:var(--ink)}
+p{margin-bottom:12px;color:var(--ink-soft)}
+p strong{font-weight:600;color:var(--ink)}
+.tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:0.06em;padding:3px 9px;border-radius:3px;text-transform:uppercase;vertical-align:1px}
+.tag-on{background:#EDF6EE;color:var(--good);border:1px solid var(--good)}
+.tag-dev{background:#FEF8EB;color:var(--warn);border:1px solid var(--warn)}
+.tag-blue{background:#EEF3FF;color:var(--blue-deep);border:1px solid var(--blue)}
+.tag-purple{background:#F3EAF8;color:var(--purple);border:1px solid var(--purple)}
+.tag-new{background:var(--ink);color:var(--bg)}
+.callout{padding:18px 22px;border-radius:6px;margin:20px 0;font-size:13.5px;line-height:1.7;border-left:3px solid var(--rule);background:var(--card)}
+.callout.accent{border-left-color:var(--accent);background:#EEF3FF}
+.callout.good{border-left-color:var(--good);background:#EDF6EE}
+.callout.warn{border-left-color:var(--warn);background:#FEF8EB}
+.callout.purple{border-left-color:var(--purple);background:#F3EAF8}
+.co-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:6px;display:block}
+table{width:100%;border-collapse:collapse;margin:22px 0;font-size:13px}
+th,td{border:1px solid var(--rule-soft);padding:11px 14px;text-align:left;vertical-align:top}
+th{background:var(--tag-pale);font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+td strong{font-weight:600;color:var(--ink)}
+tr:nth-child(even) td{background:rgba(251,249,243,0.6)}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px;background:#F0EFEA;padding:1px 6px;border-radius:3px;color:var(--ink)}
+ul.bul{padding-left:0;list-style:none;margin-bottom:12px}
+ul.bul li{position:relative;padding:5px 0 5px 20px;font-size:13.5px;color:var(--ink-soft);line-height:1.6}
+ul.bul li::before{content:"";position:absolute;left:2px;top:13px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+ul.bul li strong{color:var(--ink)}
+ol.steps{counter-reset:step;padding:0;list-style:none;margin:16px 0}
+ol.steps li{counter-increment:step;position:relative;padding:10px 0 10px 44px;border-left:1px dashed var(--rule-soft);margin-left:14px;font-size:13.5px;color:var(--ink-soft)}
+ol.steps li::before{content:counter(step);position:absolute;left:-14px;top:8px;width:28px;height:28px;border-radius:50%;background:var(--card);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--ink-mute)}
+ol.steps li strong{color:var(--ink);display:block;font-size:13.5px}
+.panel-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.panel-card{background:var(--card);border:1px solid var(--rule-soft);border-radius:8px;padding:16px 18px}
+.panel-card h5{font-family:'Geist',sans-serif;font-weight:700;font-size:13px;color:var(--ink);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.panel-card p{font-size:12.5px;margin-bottom:0}
+.tab-pills{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tab-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;border:1px solid var(--rule-soft);background:var(--card);font-size:12px;font-weight:600;color:var(--ink-soft)}
+.tab-pill.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.url-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11.5px;background:#1F1B16;color:#9DE5BE;padding:4px 12px;border-radius:5px;margin:4px 0}
+.section-divider{display:flex;align-items:center;gap:12px;margin:32px 0 24px}
+.section-divider span{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-mute);text-transform:uppercase;letter-spacing:0.12em;white-space:nowrap}
+.section-divider::before,.section-divider::after{content:"";flex:1;height:1px;background:var(--rule-soft)}
+.highlight-row{display:flex;gap:16px;margin:20px 0;flex-wrap:wrap}
+.highlight-item{flex:1;min-width:200px;background:var(--card);border:1px solid var(--rule-soft);border-radius:8px;padding:14px 16px}
+.highlight-item .hi-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-mute);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px}
+.highlight-item .hi-val{font-size:16px;font-weight:700;color:var(--ink)}
+.highlight-item .hi-sub{font-size:11.5px;color:var(--ink-mute);margin-top:2px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- ══════════ HEAD ══════════ -->
+<div class="meta-line">di-matrix.ai · 页面设计说明 · 专项版</div>
+<h1 class="doc-title">Chat &amp; Agents<br/><em>页面设计说明</em></h1>
+<p class="deck">聚焦首页、员工目录、员工详情页、Demo 体验页与 Chat 对话页五个核心页面，重点说明最近一轮的交互升级与右侧配置面板设计。</p>
+<div class="doc-meta">
+  <div>版本 <span>v5.0</span></div>
+  <div>日期 <span>2026-06-23</span></div>
+  <div>技术栈 <span>React + Vite + Tailwind CSS</span></div>
+  <div>路由 <span>React Router v6</span></div>
+  <div>状态 <span>开发中（v3 分支）</span></div>
+</div>
+
+<!-- ══════════ TOC ══════════ -->
+<div class="toc">
+  <div class="toc-label">目录</div>
+  <ul class="toc-list">
+    <li><span class="toc-num">01</span><a href="#s1">首页 /</a></li>
+    <li><span class="toc-num">02</span><a href="#s2">员工目录 /agents</a></li>
+    <li><span class="toc-num">03</span><a href="#s3">员工详情页 /agents/xiaoyi</a></li>
+    <li><span class="toc-num">04</span><a href="#s4">Demo 体验页 /chat?agent=xiaoyi&amp;demo=1</a></li>
+    <li><span class="toc-num">05</span><a href="#s5">Chat 主页 /chat</a></li>
+    <li><span class="toc-num">06</span><a href="#s6">员工对话页 /chat?agent=xiaoyi</a></li>
+    <li><span class="toc-num">07</span><a href="#s7">右侧配置面板（AgentRightPanel）</a></li>
+    <li><span class="toc-num">08</span><a href="#s8">侧边栏功能增强</a></li>
+  </ul>
+</div>
+
+
+<!-- ══════════ S1 首页 ══════════ -->
+<section id="s1">
+  <div class="sec-num">01 · PAGE</div>
+  <h2>首页 <span class="accent">/</span></h2>
+  <p class="sec-lede">产品核心价值的第一落点，串联"数字员工 + 工作室"双主体体系，引导用户进入 Chat 或员工目录。</p>
+
+  <h3><span class="marker">布局结构</span></h3>
+  <ol class="steps">
+    <li><strong>Hero 区</strong>全宽横幅，主标题 + 副标题 + 双 CTA（免费试用 → <span class="mono">/chat</span>，浏览员工 → <span class="mono">/agents</span>）</li>
+    <li><strong>Flagship Agents 区块</strong>精选员工卡片横向轮播，每张卡片含员工角色标签、一句话描述和"试一试"按钮</li>
+    <li><strong>工作室宣传区</strong>介绍多员工协作编排能力，链接至 <span class="mono">/studios</span></li>
+    <li><strong>行业解决方案</strong>按场景（跨境电商 / 内容创作 / 游戏出海）展示确定性 I/O 逻辑</li>
+    <li><strong>客户反馈</strong>真实案例引用，增强信任感</li>
+    <li><strong>全局底部导航</strong>FooterV3</li>
+  </ol>
+
+  <h3><span class="marker">关键设计决策</span></h3>
+  <ul class="bul">
+    <li><strong>员工卡片工牌化</strong>：每个员工用汉字字符（如"译"）作为头像，配合颜色区分，形成一致的视觉语言</li>
+    <li><strong>示例区轻量化</strong>：Chat 示例提示词改为纯文字列表，移除卡片边框，降低视觉噪音</li>
+    <li><strong>首页按钮文案</strong>：主 CTA 为"免费试用 14 天"，次 CTA 为"浏览全部员工"</li>
+  </ul>
+</section>
+
+
+<!-- ══════════ S2 员工目录 ══════════ -->
+<section id="s2">
+  <div class="sec-num">02 · PAGE</div>
+  <h2>员工目录 <span class="accent">/agents</span></h2>
+  <p class="sec-lede">产品中心的核心入口。左侧分类导航 + 右侧卡片列表，支持搜索和多维度筛选。</p>
+
+  <div class="url-badge">/agents → AgentsPageV2.tsx</div>
+
+  <h3><span class="marker">页面结构</span></h3>
+  <table>
+    <thead><tr><th>区域</th><th>内容</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><strong>左侧分类导航</strong>（桌面）</td><td>精选 / 场景分类 / 职能分类</td><td>sticky 定位，200px 宽；移动端改为顶部横向滚动 chips</td></tr>
+      <tr><td><strong>分类头部</strong></td><td>标题 + 副标题 + 搜索框</td><td>渐变背景卡片，当前分类元数据来自 FILTER_META</td></tr>
+      <tr><td><strong>产品卡片网格</strong></td><td>员工卡片列表</td><td>每卡包含：员工名称、角色描述、计费标签、"了解更多"链接、可选"试一试"按钮</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="marker">分类体系</span></h3>
+  <div class="panel-grid">
+    <div class="panel-card">
+      <h5>🏷️ 场景分类（SceneKey）</h5>
+      <p>跨境电商、内容创作、短剧出海、视觉创意……按用户业务场景划分，适合不熟悉产品的新用户快速定位。</p>
+    </div>
+    <div class="panel-card">
+      <h5>🔧 职能分类（RoleKey）</h5>
+      <p>翻译员、设计员、运营员、分析员……按员工核心能力划分，适合已明确需求的用户精准找到合适员工。</p>
+    </div>
+  </div>
+
+  <h3><span class="marker">试一试按钮逻辑</span></h3>
+  <p>Product 接口新增可选字段 <span class="mono">tryHref</span>，优先级高于 <span class="mono">trySlug</span>。图文翻译员配置为：</p>
+  <div class="callout accent">
+    <span class="co-label">配置示例</span>
+    <code>tryHref: '/chat?agent=xiaoyi&amp;demo=1'</code>
+    &nbsp;——&nbsp;直接进入带 Demo 演示参数的 Chat 页，而非跳转到独立 try 页面。
+  </div>
+</section>
+
+
+<!-- ══════════ S3 员工详情页 ══════════ -->
+<section id="s3">
+  <div class="sec-num">03 · PAGE</div>
+  <h2>员工详情页 <span class="accent">/agents/xiaoyi</span></h2>
+  <p class="sec-lede">以图片翻译员为标准模板，全面展示员工能力、计费、使用流程与业务线规划。</p>
+
+  <div class="url-badge">/agents/xiaoyi → AgentXiaoyiPage.tsx</div>
+
+  <h3><span class="marker">Hero 区</span></h3>
+  <div class="highlight-row">
+    <div class="highlight-item">
+      <div class="hi-label">类目标签</div>
+      <div class="hi-val">跨境电商 · 图文本地化</div>
+      <div class="hi-sub">两个标签芯片展示定位</div>
+    </div>
+    <div class="highlight-item">
+      <div class="hi-label">计费展示</div>
+      <div class="hi-val">5 积分 / 张图</div>
+      <div class="hi-sub">内联计费标签，蓝色 + 图标</div>
+    </div>
+    <div class="highlight-item">
+      <div class="hi-label">信任行</div>
+      <div class="hi-val">30+ 语言 · 95%+ 排版</div>
+      <div class="hi-sub">仅保留两项核心指标</div>
+    </div>
+    <div class="highlight-item">
+      <div class="hi-label">主 CTA</div>
+      <div class="hi-val">免费试一试</div>
+      <div class="hi-sub">链接至 /chat?agent=xiaoyi&amp;demo=1</div>
+    </div>
+  </div>
+
+  <h3><span class="marker">右侧轮播（TranslationCarousel）</span></h3>
+  <p>Hero 右侧为翻译效果实时演示轮播，每 3.2 秒自动切换，支持左右箭头手动控制。</p>
+  <table>
+    <thead><tr><th>语言</th><th>风格</th></tr></thead>
+    <tbody>
+      <tr><td>俄语 🇷🇺</td><td>蓝 / 靛青渐变</td></tr>
+      <tr><td>德语 🇩🇪</td><td>石板灰渐变</td></tr>
+      <tr><td>阿拉伯语 🇸🇦</td><td>翡翠绿渐变，RTL 排版</td></tr>
+      <tr><td>日语 🇯🇵</td><td>粉红 / 玫瑰渐变</td></tr>
+      <tr><td>英语 🇺🇸</td><td>天蓝渐变</td></tr>
+      <tr><td>泰语 🇹🇭</td><td>紫罗兰渐变</td></tr>
+    </tbody>
+  </table>
+  <p>轮播使用 fade 动画（150ms），顶部仿浏览器标题栏，底部导航圆点。配色全面使用网站通用蓝色（agent）而非暖黄色。</p>
+
+  <h3><span class="marker">内容主区（双栏布局）</span></h3>
+  <div class="panel-grid">
+    <div class="panel-card">
+      <h5>📄 左侧内容区（flex-1）</h5>
+      <p><strong>什么是图片翻译员</strong>：产品定义 + 核心能力一句话描述<br/>
+      <strong>为什么选择</strong>：4 条差异化优势（OCR 精度 / 语言广度 / 排版还原 / 批量成本）<br/>
+      <strong>如何使用</strong>：5 步操作流程 + 最佳实践 tips<br/></p>
+    </div>
+    <div class="panel-card">
+      <h5>🪪 右侧员工信息卡（260px sticky）</h5>
+      <p>员工名称 + 图标 / 在线状态 / 30+ 语种 / 95%+ 还原 / &lt;2min 处理速度 / 5积分计费 / 支持平台列表（Shopify / Amazon / Lazada / Shopee / WooCommerce）</p>
+    </div>
+  </div>
+
+  <h3><span class="marker">三条业务线区块</span></h3>
+  <table>
+    <thead><tr><th>业务线</th><th>状态</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><strong>图片翻译</strong></td><td><span class="tag tag-on">已上线</span></td><td>商品主图文字识别 + 多语言翻译 + 排版还原</td></tr>
+      <tr><td><strong>视频翻译</strong></td><td><span class="tag tag-dev">开发中</span></td><td>字幕提取 + 翻译 + 配音合成</td></tr>
+      <tr><td><strong>广告图本地化</strong></td><td><span class="tag tag-dev">即将推出</span></td><td>投放素材多语种版本自动生成</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="marker">FAQ 区块</span></h3>
+  <p>受控展开（useState 控制 openFaq），同时只展开一项。共 5 个问题，涵盖：排版还原准确性 / 三档位区别 / 批量上限 / 支持平台 / 试用期限制。</p>
+
+  <div class="callout good">
+    <span class="co-label">配色说明</span>
+    本页全面替换历史遗留的 amber/yellow 配色，统一使用网站通用蓝色（<span class="mono">bg-agent</span>、<span class="mono">text-agent</span>、<span class="mono">border-agent</span>），与整体品牌色保持一致。
+  </div>
+</section>
+
+
+<!-- ══════════ S4 Demo 体验页 ══════════ -->
+<section id="s4">
+  <div class="sec-num">04 · PAGE</div>
+  <h2>Demo 体验页 <span class="accent">/chat?agent=xiaoyi&amp;demo=1</span></h2>
+  <p class="sec-lede">从员工详情页「免费试一试」按钮直达的引导式演示页面。通过自动播放的对话线程展示核心功能，并在结尾引导用户注册或查看详情。</p>
+
+  <div class="url-badge">/chat?agent=xiaoyi&amp;demo=1 → ChatPage + AgentDemoThread</div>
+
+  <h3><span class="marker">路由触发机制</span></h3>
+  <p>ChatPage 通过 URL 参数 <span class="mono">searchParams.get('demo') === '1'</span> 判断是否进入 Demo 模式：</p>
+  <div class="callout accent">
+    <span class="co-label">逻辑</span>
+    <code>activeAgent &amp;&amp; searchParams.get('demo') === '1'</code> → 渲染 AgentDemoThread<br/>
+    <code>activeAgent</code>（无 demo 参数） → 渲染正常的 AgentWelcomePage
+  </div>
+
+  <div class="callout warn">
+    <span class="co-label">重要修复</span>
+    <strong>Demo 参数粘连 Bug</strong>：handleSelectAgent / handleSelectStudio / handleBackToHome 三个函数均已添加 <span class="mono">setSearchParams()</span> 调用，切换员工时同步清除 URL 中的 demo 参数，防止所有员工都误触发 Demo 模式。
+  </div>
+
+  <h3><span class="marker">自动演示流程（AgentDemoThread）</span></h3>
+  <ol class="steps">
+    <li><strong>Step 1 – 0s</strong>：用户气泡：发送一张商品图 + 文字「帮我把这张商品图翻译成俄语」</li>
+    <li><strong>Step 2 – 1.2s</strong>：员工气泡：「收到！正在识别图片中的文字并翻译…」</li>
+    <li><strong>Step 3 – 2s</strong>：进度条动画（带进度百分比）</li>
+    <li><strong>Step 4 – 1.5s</strong>：员工气泡：「翻译完成！请查看成品：」</li>
+    <li><strong>Step 5 – 0.8s</strong>：翻译结果图展示（原图 EN → 译图 RU 对比）</li>
+    <li><strong>Step 6 – 7s</strong>：员工气泡（新增）：邀请用户自己上传图片试试，附「注册后上传」和「查看员工详情」两个操作按钮</li>
+  </ol>
+
+  <h3><span class="marker">底部输入框</span></h3>
+  <p>Demo 模式底部为真实输入框样式（非静态提示），包含：</p>
+  <ul class="bul">
+    <li><strong>Paperclip 附件按钮</strong>：视觉引导用户上传图片</li>
+    <li><strong>输入框</strong>：placeholder 提示「上传图片或描述你的翻译需求…」</li>
+    <li><strong>发送按钮</strong>：Link 跳转至 /signup（引导注册转化）</li>
+  </ul>
+
+  <h3><span class="marker">移除的旧元素</span></h3>
+  <ul class="bul">
+    <li>顶部员工信息栏（员工名称 / 角色 / 免费体验标签）— 已删除</li>
+    <li>底部静态演示提示条 — 已替换为真实输入框</li>
+  </ul>
+</section>
+
+
+<!-- ══════════ S5 Chat 主页 ══════════ -->
+<section id="s5">
+  <div class="sec-num">05 · PAGE</div>
+  <h2>Chat 主页 <span class="accent">/chat</span></h2>
+  <p class="sec-lede">小迪调度引擎的入口界面。未选中任何员工或工作室时显示，提供品牌欢迎语、输入框和示例提示词。</p>
+
+  <div class="url-badge">/chat → ChatPage → HomeChat 组件</div>
+
+  <h3><span class="marker">页面构成</span></h3>
+  <div class="panel-grid">
+    <div class="panel-card">
+      <h5>🪟 左侧侧边栏</h5>
+      <p>新建对话按钮 / 搜索对话 / <strong>员工列表</strong>（GlobalAgentSection）/ <strong>工作室列表</strong>（GlobalStudioSection）/ 最近对话（暂无）</p>
+    </div>
+    <div class="panel-card">
+      <h5>💬 主内容区（HomeChat）</h5>
+      <p>「小迪 1.0 Beta」标签 / 欢迎标题 / InputBox 输入框 / 示例提示词列表（纯文字轻量化样式）/ 底部链接：浏览员工 / 查看工作室</p>
+    </div>
+  </div>
+
+  <h3><span class="marker">示例提示词</span></h3>
+  <p>轻量化样式：无卡片边框，hover 时浅色背景，每条可选含附件标签（Paperclip 图标）。内容面向跨境电商场景：</p>
+  <ul class="bul">
+    <li>「帮我批量处理这 200 张商品图，去掉背景输出透明底」（含附件）</li>
+    <li>「速卖通耳机类目近期爆款趋势分析，给我一份简报」</li>
+    <li>「为东南亚市场写 3 版推广文案，分别适合 Shopee、Lazada、TikTok Shop」</li>
+    <li>「把产品卖点整理成一份 5 页商务风 PPT」（含附件）</li>
+  </ul>
+</section>
+
+
+<!-- ══════════ S6 员工对话页 ══════════ -->
+<section id="s6">
+  <div class="sec-num">06 · PAGE</div>
+  <h2>员工对话页 <span class="accent">/chat?agent=xiaoyi</span></h2>
+  <p class="sec-lede">选中具体员工后的对话界面。左侧切换为员工专属导航，中间为欢迎页（AgentWelcomePage），右侧可展开员工配置面板。</p>
+
+  <div class="url-badge">/chat?agent=xiaoyi → ChatPage → AgentWelcomePage + AgentRightPanel</div>
+
+  <h3><span class="marker">左侧专属导航（isAgentMode）</span></h3>
+  <table>
+    <thead><tr><th>元素</th><th>功能</th></tr></thead>
+    <tbody>
+      <tr><td>← 返回按钮 + 员工身份行</td><td>点击返回 Home，同时 setSearchParams({}) 清空 URL 参数</td></tr>
+      <tr><td>开启新对话</td><td>清空 input，保持在当前员工上下文</td></tr>
+      <tr><td>搜索</td><td>预留（暂无功能）</td></tr>
+      <tr><td>员工档案链接</td><td>ArrowUpRight → 跳转至 /agents/xiaoyi 详情页</td></tr>
+      <tr><td>任务（折叠）</td><td>展开收起，暂无任务时显示空态</td></tr>
+      <tr><td>对话记录（折叠）</td><td>展开收起，暂无记录时显示空态</td></tr>
+    </tbody>
+  </table>
+
+  <h3><span class="marker">中间欢迎区（AgentWelcomePage）</span></h3>
+  <ul class="bul">
+    <li>员工大头像（72×72 圆角方块，员工色 + 汉字字符）</li>
+    <li>员工名称 + 「在岗」状态标签 + 角色说明</li>
+    <li>员工描述文字（agent.description）</li>
+    <li>InputBox 输入框（placeholder 自动适配员工名）</li>
+    <li>示例提示词（agent.prompts，4 条）</li>
+  </ul>
+
+  <h3><span class="marker">顶栏右侧操作区</span></h3>
+  <p>员工模式下顶栏右侧新增 <strong>PanelRight 图标按钮</strong>，点击切换 agentRightPanelOpen 状态，展开 / 收起右侧配置面板。激活状态使用 warm-soft 背景高亮。</p>
+</section>
+
+
+<!-- ══════════ S7 右侧配置面板 ══════════ -->
+<section id="s7">
+  <div class="sec-num">07 · COMPONENT</div>
+  <h2>右侧配置面板 <span class="accent">AgentRightPanel</span></h2>
+  <p class="sec-lede">员工对话页独有的配置侧栏（272px），对标工作室右侧资源面板，提供五个功能标签页，允许用户查看和配置员工的知识库、技能、记忆、行为指令与模型参数。</p>
+
+  <div class="callout purple">
+    <span class="co-label">面板入口</span>
+    顶栏右侧 PanelRight 图标（仅员工模式显示）→ 切换 <span class="mono">agentRightPanelOpen</span> 状态 → 面板以 <span class="mono">shrink-0 w-[272px]</span> 紧贴主内容区右侧渲染
+  </div>
+
+  <h3><span class="marker">五个标签页概览</span></h3>
+  <div class="tab-pills">
+    <span class="tab-pill active">知识库</span>
+    <span class="tab-pill">技能</span>
+    <span class="tab-pill">记忆</span>
+    <span class="tab-pill">指令</span>
+    <span class="tab-pill">参数</span>
+  </div>
+
+  <div class="section-divider"><span>知识库 Tab</span></div>
+  <p>展示员工可调用的文档资源列表，支持上传新文档。每行显示：文件 Emoji 图标 + 文件名 + 体积，hover 时显示下载按钮。底部有虚线边框的「上传文档」按钮。</p>
+  <p><strong>数据来源</strong>：<span class="mono">AGENT_KNOWLEDGE[agent.id]</span>，图片翻译员（xiaoyi）预置：品牌词汇表.xlsx / 排版样式规范.pdf / 多语言词典包.zip；其余员工使用通用默认数据。</p>
+
+  <div class="section-divider"><span>技能 Tab</span></div>
+  <p>展示员工的专属能力卡片，每张卡片包含：⚡ 图标 + 技能名称（加粗）+ 能力描述（浅色小字）。</p>
+  <p><strong>图片翻译员技能</strong>：OCR 精准识别 / 多语言翻译 / 排版还原 / 图片合规检测</p>
+
+  <div class="section-divider"><span>记忆 Tab</span></div>
+  <p>展示员工在历史任务中积累的上下文记忆，每条记忆含「标签名（小号 uppercase）+ 值（大号加粗）」。底部蓝色提示：💡 记忆会随每次任务自动更新。</p>
+  <p><strong>图片翻译员记忆示例</strong>：客户偏好 / 常用语言对 / 最近处理记录</p>
+
+  <div class="section-divider"><span>指令 Tab（核心指令）</span></div>
+  <p>允许用户编辑员工的核心指令（System Prompt），优先级高于默认配置。</p>
+  <table>
+    <thead><tr><th>元素</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>说明文字</td><td>「定义员工的行为准则与专属提示词，优先级高于默认配置。」</td></tr>
+      <tr><td>Textarea</td><td>11 行高，圆角 + 暖灰背景，focus 时白色背景 + agent 色边框</td></tr>
+      <tr><td>保存按钮</td><td>默认：agent 蓝色（bg-agent）；保存后：变为绿色「✓ 已保存」状态，disabled 样式</td></tr>
+      <tr><td>图片翻译员默认指令</td><td>预置专业提示词，聚焦跨境电商图片翻译与排版还原</td></tr>
+    </tbody>
+  </table>
+
+  <div class="section-divider"><span>参数 Tab（模型参数）</span></div>
+  <p>提供六类配置控件，参考 Lobe AI 参数面板设计：</p>
+
+  <table>
+    <thead><tr><th>控件</th><th>类型</th><th>选项 / 范围</th><th>默认值</th></tr></thead>
+    <tbody>
+      <tr><td><strong>自动压缩上下文</strong></td><td>Toggle 开关</td><td>开 / 关</td><td>开</td></tr>
+      <tr><td><strong>限制历史消息</strong></td><td>Toggle 开关</td><td>开 / 关</td><td>关</td></tr>
+      <tr><td><strong>AI 回复时自动滚动</strong></td><td>Toggle 开关</td><td>开 / 关</td><td>关</td></tr>
+      <tr><td><strong>启用流式输出</strong></td><td>Toggle 开关</td><td>开 / 关</td><td>开</td></tr>
+      <tr><td><strong>跟进建议</strong></td><td>Toggle 开关</td><td>开 / 关</td><td>关</td></tr>
+      <tr><td><strong>用户输入预处理</strong></td><td>Textarea</td><td><span class="mono">{{text}}</span> 占位符</td><td>空</td></tr>
+      <tr><td><strong>推理强度</strong></td><td>单选按钮组</td><td>none / low / medium / high / xhigh</td><td>medium</td></tr>
+      <tr><td><strong>输出详细程度</strong></td><td>Range Slider</td><td>0 – 100（low / medium / high）</td><td>50</td></tr>
+    </tbody>
+  </table>
+
+  <h4>Toggle 开关组件（ToggleSwitch）</h4>
+  <p>纯 CSS 实现，无外部依赖。激活状态使用 <span class="mono">bg-agent</span>，禁用状态使用 <span class="mono">bg-[#D5D3CF]</span>。白色小圆通过 <span class="mono">translate-x</span> 动画滑动。</p>
+
+  <h4>数据按员工分级</h4>
+  <p>通过 <span class="mono">AGENT_KNOWLEDGE / AGENT_SKILLS / AGENT_MEMORY / AGENT_INSTRUCTIONS</span> 四个常量 Record 按 agent.id 索引，xiaoyi 和 bgjcc 有专属数据，其余员工回退到通用默认值。</p>
+</section>
+
+
+<!-- ══════════ S8 侧边栏增强 ══════════ -->
+<section id="s8">
+  <div class="sec-num">08 · FEATURE</div>
+  <h2>侧边栏功能增强</h2>
+  <p class="sec-lede">本轮升级对 Chat 页左侧侧边栏的员工列表和工作室列表做了全面功能扩充，支持展开收起、置顶排序、重命名和新窗口打开。</p>
+
+  <h3><span class="marker">移除 ⌘K 标签</span></h3>
+  <p>搜索框右侧的 <span class="mono">⌘K</span> span 已删除，减少 UI 噪音。</p>
+
+  <h3><span class="marker">展开收起功能</span></h3>
+  <p>员工区和工作室区均支持点击标题旁的 ChevronDown 箭头展开 / 收起列表。收起时 icon 旋转 -90deg，状态由 <span class="mono">agentSectionOpen</span> / <span class="mono">studioSectionOpen</span> 管理。</p>
+
+  <h3><span class="marker">上下文菜单（SidebarContextMenu）</span></h3>
+  <p>hover 列表项时，右侧出现 <strong>「···」</strong> 按钮，点击弹出绝对定位下拉菜单：</p>
+  <table>
+    <thead><tr><th>菜单项</th><th>图标</th><th>功能</th></tr></thead>
+    <tbody>
+      <tr><td><strong>置顶 / 取消置顶</strong></td><td>Pin</td><td>将员工加入 topPinnedAgentIds，置顶项排在列表最前，头像旁显示小图钉</td></tr>
+      <tr><td><strong>重命名</strong></td><td>Pencil</td><td>原地替换为 input，Enter/失焦保存，Escape 取消；自定义名称存入 customNames Record</td></tr>
+      <tr><td><strong>在新窗口打开</strong></td><td>ExternalLink</td><td>window.open('/chat?agent={id}', '_blank')，工作室为 /chat?studio={id}</td></tr>
+      <tr><td><strong>移除</strong>（红色）</td><td>X</td><td>从 pinnedAgentIds 中移除，员工从侧边栏消失</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout accent">
+    <span class="co-label">交互细节</span>
+    菜单打开时背后有 <span class="mono">fixed inset-0 z-[75]</span> 透明遮罩，点击任意空白处关闭；菜单内 click 使用 stopPropagation 防止冒泡触发遮罩关闭。
+  </div>
+
+  <h3><span class="marker">新增状态变量</span></h3>
+  <table>
+    <thead><tr><th>变量</th><th>类型</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td><span class="mono">agentSectionOpen</span></td><td>boolean</td><td>员工区块展开状态</td></tr>
+      <tr><td><span class="mono">studioSectionOpen</span></td><td>boolean</td><td>工作室区块展开状态</td></tr>
+      <tr><td><span class="mono">topPinnedAgentIds</span></td><td>string[]</td><td>置顶员工 ID 列表</td></tr>
+      <tr><td><span class="mono">topPinnedStudioIds</span></td><td>string[]</td><td>置顶工作室 ID 列表</td></tr>
+      <tr><td><span class="mono">customNames</span></td><td>Record&lt;string, string&gt;</td><td>重命名后的自定义名称映射</td></tr>
+      <tr><td><span class="mono">agentRightPanelOpen</span></td><td>boolean</td><td>员工右侧配置面板展开状态</td></tr>
+      <tr><td><span class="mono">agentRightPanelTab</span></td><td>union string</td><td>当前激活的配置面板 Tab</td></tr>
+    </tbody>
+  </table>
+</section>
+
+
+<!-- ══════════ 页脚 ══════════ -->
+<section style="border-bottom:none;padding-top:40px;padding-bottom:0">
+  <div class="callout" style="background:#1F1B16;color:#F0EBE0;border-left-color:#4B82FF">
+    <span class="co-label" style="color:#9DE5BE">文档信息</span>
+    <strong style="color:#fff">di-matrix.ai · Chat &amp; Agents 页面设计说明 · v5.0 · 2026-06-23</strong><br/>
+    <span style="font-size:12px;color:#A09690">本文档由 AI 辅助生成，记录最近一轮功能迭代的设计决策与实现细节。如有更新请同步维护版本号。</span>
+  </div>
+</section>
+
+</div>
+</body>
+</html>

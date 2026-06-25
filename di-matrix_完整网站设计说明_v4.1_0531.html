@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>di-matrix.ai · 完整网站设计说明 · Agent 运营平台 · v4.0 · 2026/05/30</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Geist:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#F4F1EA; --ink:#181715; --ink-soft:#4A4640; --ink-mute:#7A746A;
+  --rule:#C4BCA9; --rule-soft:#E0DACB; --accent:#8B3A1F; --accent-soft:#C26B47;
+  --tag-pale:#EAE3D2; --good:#2D6A3F; --warn:#B47A12; --risk:#A53224;
+  --blue:#0E5FFF; --blue-deep:#0A3B99; --purple:#5B2C82; --card:#FBF9F3;
+  --dark:#1F1B16; --dark-ink:#F0EBE0;
+  --J-A:#D97706; --J-B:#1A6B3C; --J-C:#C9A227; --J-D:#5B2C82; --J-E:#0E5FFF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'Geist',-apple-system,BlinkMacSystemFont,sans-serif;font-size:clamp(13px,1vw + 0.3rem,15px);line-height:1.7;padding:clamp(40px,6vw,80px) clamp(16px,5vw,64px);position:relative;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(24,23,21,0.06) 1px,transparent 0);background-size:22px 22px;pointer-events:none;z-index:0}
+.container{max-width:1180px;margin:0 auto;position:relative;z-index:1}
+
+/* HEAD */
+.meta-line{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-mute);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:16px}
+h1.doc-title{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:clamp(36px,5vw,60px);line-height:1.05;letter-spacing:-0.02em;margin-bottom:14px}
+h1.doc-title em{font-style:italic;color:var(--accent);font-weight:400}
+.deck{font-family:'Fraunces',Georgia,serif;font-weight:400;font-style:italic;font-size:clamp(17px,1.6vw,22px);color:var(--ink-soft);line-height:1.45;max-width:880px;margin-bottom:28px}
+.doc-meta{display:flex;gap:32px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-mute);padding:14px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:56px}
+.doc-meta div span{color:var(--ink);margin-left:6px}
+
+/* TOC */
+.toc{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:24px 28px;margin-bottom:56px}
+.toc-label{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.14em;color:var(--ink-mute);margin-bottom:12px;text-transform:uppercase}
+.toc-list{list-style:none;padding:0;columns:2;column-gap:36px}
+.toc-list li{padding:5px 0;font-size:13px;break-inside:avoid}
+.toc-list li a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
+.toc-list li a:hover{border-bottom-color:var(--accent)}
+.toc-list .toc-num{font-family:'JetBrains Mono',monospace;color:var(--ink-mute);font-size:11px;margin-right:8px}
+
+/* SECTION */
+section{padding:56px 0;border-bottom:1px solid var(--rule)}
+section:last-of-type{border-bottom:none}
+.sec-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-mute);letter-spacing:0.16em;margin-bottom:10px}
+h2{font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:clamp(28px,3.2vw,38px);line-height:1.18;letter-spacing:-0.015em;margin-bottom:8px}
+h2 .accent{color:var(--accent)}
+.sec-lede{font-family:'Fraunces',Georgia,serif;font-style:italic;font-size:clamp(15px,1.3vw,18px);color:var(--ink-soft);margin-bottom:32px;max-width:820px;line-height:1.5}
+h3{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:clamp(18px,1.7vw,22px);margin:36px 0 14px 0;letter-spacing:-0.01em}
+h3 .marker{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;color:var(--ink-mute);margin-right:12px;letter-spacing:0.06em}
+h4{font-family:'Geist',sans-serif;font-weight:600;font-size:15px;margin:20px 0 10px 0}
+p{margin-bottom:12px}
+p strong{font-weight:600}
+.body-text{color:var(--ink-soft);max-width:840px}
+
+/* TAGS */
+.tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:0.06em;padding:3px 9px;border-radius:3px;text-transform:uppercase;vertical-align:1px}
+.tag-on{background:var(--tag-pale);color:var(--good);border:1px solid var(--good)}
+.tag-warn{background:var(--tag-pale);color:var(--warn);border:1px solid var(--warn)}
+.tag-blue{background:var(--tag-pale);color:var(--blue-deep);border:1px solid var(--blue)}
+.tag-purple{background:#F3EAF8;color:var(--purple);border:1px solid var(--purple)}
+.tag-new{background:var(--ink);color:var(--bg)}
+
+/* CALLOUT */
+.callout{padding:18px 22px;border-radius:4px;margin:20px 0;font-size:13.5px;line-height:1.7;border-left:3px solid var(--rule);background:var(--card)}
+.callout.accent{border-left-color:var(--accent);background:#F6EDE6}
+.callout.good{border-left-color:var(--good);background:#EDF2EC}
+.callout.warn{border-left-color:var(--warn);background:#F7F0DF}
+.callout.blue{border-left-color:var(--blue);background:#ECF1FF}
+.callout.dark{border-left-color:var(--accent);background:var(--dark);color:var(--dark-ink)}
+.callout.dark strong{color:#FFF}
+.callout .co-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:6px;display:block}
+.callout.dark .co-label{color:#D9A876}
+
+/* DECISION CHIPS */
+.decisions{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0 12px}
+.dec-card{background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:16px 18px}
+.dec-card .d-tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--ink);color:var(--bg);padding:2px 8px;border-radius:3px;font-weight:600;margin-bottom:10px}
+.dec-card .d-title{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:15px;line-height:1.3;margin-bottom:6px}
+.dec-card .d-text{font-size:12px;color:var(--ink-soft);line-height:1.55}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;margin:22px 0;font-size:13px}
+th,td{border:1px solid var(--rule-soft);padding:11px 14px;text-align:left;vertical-align:top}
+th{background:var(--tag-pale);font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+td strong{font-weight:600}
+tr:nth-child(even) td{background:rgba(251,249,243,0.6)}
+.mono-cell{font-family:'JetBrains Mono',monospace;font-size:11.5px}
+
+/* LISTS */
+ul.bul{padding-left:0;list-style:none}
+ul.bul li{position:relative;padding:6px 0 6px 20px;font-size:13.5px;color:var(--ink-soft);line-height:1.6}
+ul.bul li::before{content:"";position:absolute;left:2px;top:13px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+ul.bul li strong{color:var(--ink)}
+
+/* DIAGRAM FRAME */
+.diagram{border:1px solid var(--rule);border-radius:8px;background:#fff;overflow:hidden;margin:24px 0;box-shadow:0 8px 30px rgba(24,23,21,0.07)}
+.diagram svg{display:block;width:100%;height:auto}
+.diagram-cap{font-size:11.5px;color:var(--ink-mute);text-align:center;margin-top:-12px;margin-bottom:8px;font-family:'JetBrains Mono',monospace}
+
+/* ── USER JOURNEY ── */
+.journey{margin:32px 0;border:1px solid var(--rule);border-radius:8px;background:var(--card);overflow:hidden}
+.journey-head{padding:20px 24px;border-bottom:1px solid var(--rule);background:linear-gradient(180deg,#FBF9F3 0%,#F4F1EA 100%)}
+.journey-head .j-num{display:inline-block;width:38px;height:38px;border-radius:50%;color:#fff;font-family:'Manrope',sans-serif;font-weight:700;font-size:18px;line-height:38px;text-align:center;margin-right:14px;vertical-align:middle}
+.j-A .j-num{background:var(--J-A)} .j-B .j-num{background:var(--J-B)} .j-C .j-num{background:var(--J-C)} .j-D .j-num{background:var(--J-D)} .j-E .j-num{background:var(--J-E)}
+.journey-head .j-title{display:inline-block;vertical-align:middle}
+.journey-head .j-title h3{font-size:21px;margin:0;font-weight:600}
+.journey-head .j-title .j-meta{font-size:12px;color:var(--ink-mute);margin-top:2px}
+.journey-head .j-title .j-meta strong{color:var(--ink-soft)}
+.j-summary{padding:18px 24px;font-size:13.5px;color:var(--ink-soft);background:#FDFBF5;border-bottom:1px solid var(--rule-soft);line-height:1.6}
+.j-summary strong{color:var(--ink)}
+.j-steps{padding:24px}
+.j-step{display:grid;grid-template-columns:280px 1fr;gap:24px;padding:20px 0;border-bottom:1px solid var(--rule-soft)}
+.j-step:last-child{border-bottom:none}
+.j-step .step-img{border:1px solid var(--rule);border-radius:6px;background:#fff;overflow:hidden;align-self:start}
+.j-step .step-img svg{display:block;width:100%;height:auto}
+.j-step .step-body .step-num{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;color:var(--ink-mute);margin-bottom:6px}
+.j-step .step-body .step-num .sn-dot{width:18px;height:18px;border-radius:50%;color:#fff;font-weight:700;font-size:10px;display:inline-flex;align-items:center;justify-content:center}
+.j-A .sn-dot{background:var(--J-A)} .j-B .sn-dot{background:var(--J-B)} .j-C .sn-dot{background:var(--J-C)} .j-D .sn-dot{background:var(--J-D)} .j-E .sn-dot{background:var(--J-E)}
+.j-step .step-body h4{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:17px;margin:4px 0 8px;letter-spacing:-0.005em}
+.j-step .step-body .step-page{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--blue-deep);background:#ECF1FF;display:inline-block;padding:2px 8px;border-radius:3px;margin-bottom:10px}
+.j-step .step-body p{font-size:13px;color:var(--ink-soft);line-height:1.65;margin-bottom:6px}
+.j-step .step-body p strong{color:var(--ink)}
+.j-step .step-body .step-tags{margin-top:10px}
+.j-step .step-body .step-tags .tag{margin-right:6px}
+
+/* PRICING FUNNEL */
+.pq-funnel{background:#FBF9F3;border:1px solid var(--rule);border-radius:8px;padding:22px;margin:20px 0}
+.pq-row{display:flex;gap:0;align-items:stretch;flex-wrap:wrap}
+.pq-step{flex:1;min-width:140px;padding:14px;position:relative;text-align:center}
+.pq-step:not(:last-child)::after{content:"→";position:absolute;right:-7px;top:50%;transform:translateY(-50%);color:var(--accent-soft);font-size:16px}
+.pq-step .pq-stage{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.08em;color:var(--ink-mute);margin-bottom:6px;text-transform:uppercase}
+.pq-step .pq-box{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:10px 8px}
+.pq-step.trigger .pq-box{border:1.5px solid var(--blue);background:#ECF1FF}
+.pq-step.enterprise .pq-box{border:1.5px solid var(--accent);background:#F6EDE6}
+.pq-step .pq-name{font-weight:600;font-size:12px;margin-bottom:3px}
+.pq-step .pq-desc{font-size:10px;color:var(--ink-mute);line-height:1.4}
+
+/* RELATED DOCS */
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:24px 0}
+.doc-link{background:var(--card);border:1px solid var(--rule);border-radius:5px;padding:16px 18px;text-decoration:none;color:inherit;display:block}
+.doc-link:hover{border-color:var(--accent)}
+.doc-link .dl-tag{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.08em;color:var(--ink-mute);margin-bottom:6px;display:block;text-transform:uppercase}
+.doc-link h4{font-size:14px;margin-bottom:4px;font-family:'Geist',sans-serif}
+.doc-link p{font-size:11.5px;color:var(--ink-soft);margin:0;line-height:1.5}
+
+footer{margin-top:40px;padding-top:24px;border-top:1px solid var(--rule);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-mute);line-height:1.8}
+
+@media (max-width:880px){
+  .decisions{grid-template-columns:1fr}
+  .toc-list{columns:1}
+  .j-step{grid-template-columns:1fr}
+  .pq-step:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-10px;transform:translateX(50%)}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ══════════ HEAD ══════════ -->
+  <div class="meta-line">di-matrix.ai · 完整网站设计说明 · agent 运营平台 · v4.0 · CONFIDENTIAL — INTERNAL</div>
+  <h1 class="doc-title">官网即<em>编排团队</em>。<br>读完这一份,你就懂这个平台长什么样、怎么用。</h1>
+  <p class="deck">di-matrix.ai 是一个对话式智能体编排平台——主 Agent <strong>小迪 · Dee</strong> 接待客户,听一句话后或直接干活、或路由到深度页面、或编排多个数字员工串联工作。这份文档把<strong>业务定位、对话式架构、五条用户旅程</strong>和<strong>每一步的页面缩略图</strong>串成一份完整的设计说明,既是团队对齐圣经,也是给客户/投资人讲清"我们到底在做什么"的最干净一份。</p>
+
+  <div class="doc-meta">
+    <div>日期<span>2026/05/30</span></div>
+    <div>版本<span>v4.0 完整设计说明</span></div>
+    <div>主 Agent<span>小迪 · Dee</span></div>
+    <div>已上岗 Agent<span>电商图文翻译 · 短剧译制 · 智能运维</span></div>
+    <div>用户旅程<span>5 条 · 含定价转化</span></div>
+    <div>配套文档<span>架构蓝图 v1 · 决断材料 · GEO 规范 · Hi-Fi v4.0</span></div>
+  </div>
+
+  <!-- ══════════ TOC ══════════ -->
+  <div class="toc">
+    <div class="toc-label">目录 · 读这一份就够</div>
+    <ul class="toc-list">
+      <li><a href="#part1"><span class="toc-num">§ 1</span>业务定位与战略决断</a></li>
+      <li><a href="#part2"><span class="toc-num">§ 2</span>对话式编排架构</a></li>
+      <li><a href="#part3"><span class="toc-num">§ 3</span>首页与全站布局原则</a></li>
+      <li><a href="#part4"><span class="toc-num">§ 4</span>定价与转化漏斗</a></li>
+      <li><a href="#part5"><span class="toc-num">§ 5</span>五条用户旅程</a></li>
+      <li><a href="#j-a"><span class="toc-num">　🅐</span>跨境电商出海(FAST · Self-serve)</a></li>
+      <li><a href="#j-b"><span class="toc-num">　🅑</span>持牌金融评估(SLOW · 销售跟进)</a></li>
+      <li><a href="#j-c"><span class="toc-num">　🅒</span>短剧出海发行(混合 · 编排任务)</a></li>
+      <li><a href="#j-d"><span class="toc-num">　🅓</span>IT 运维评估(SLOW · POC)</a></li>
+      <li><a href="#j-e"><span class="toc-num">　🅔</span>老客户复访(深用 · 复购)</a></li>
+      <li><a href="#part6"><span class="toc-num">§ 6</span>SSR / CSR 与 GEO 摘要</a></li>
+      <li><a href="#part7"><span class="toc-num">§ 7</span>配套文档索引</a></li>
+    </ul>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <!-- § 1 业务定位 -->
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <section id="part1">
+    <div class="sec-num">§ 1 · 业务定位 + 战略决断</div>
+    <h2>为出海企业打造<span class="accent">可上岗的数字员工。</span></h2>
+    <p class="sec-lede">di-matrix.ai 不是模型平台、不是 chatbot 工厂——是"AI 数字员工 + 编排团队"的运营服务平台。三项已锁定的战略决断,决定了网站长成什么样。</p>
+
+    <div class="body-text">
+      <p><strong>一句话定位</strong> · 一个对话式智能体编排平台,卖"可上岗的数字员工"。主 Agent 小迪 Dee 替客户分诊、路由、编排子 Agent。底层是 di-matrix.ai AI Gateway(双轨合规通道:HK 接全球大模型 · 通过 di-matrix.com 接已备案大模型)。<strong style="color:var(--accent)">★</strong> <em>本设计对应集团战略中 di-matrix.ai 出海延伸位,姊妹站 di-matrix.com 为鼎茂科技集团总站(承载 IT 智能运维、时空决策、鼎茂智能体运营三条产线)——见配套"鼎茂科技品牌定位战略升级方案 v1.3"</em>。</p>
+      <p><strong>目标客户</strong> · 跨境电商 / 持牌金融(资管、城商行)/ 出海游戏 / 短剧出海发行 / 中型企业 IT 运维。<strong>不做 toC</strong>。</p>
+    </div>
+
+    <h3><span class="marker">1.1</span>三项已锁定的战略决断</h3>
+    <div class="decisions">
+      <div class="dec-card">
+        <span class="d-tag">决断 01</span>
+        <div class="d-title">Self-serve = 线索引擎</div>
+        <div class="d-text">采用<strong>路径 B</strong>:保留 Starter $99 与 ChatBox,但不背收入指标,只背 PQL 数量——用量越界(月消耗 ≥$500 或席位 ≥5)自动喂线索给销售。</div>
+      </div>
+      <div class="dec-card">
+        <span class="d-tag">决断 02</span>
+        <div class="d-title">GlobalAgentOps 不进主站</div>
+        <div class="d-text">主站只讲 <strong>di-matrix.ai</strong> 一个品牌。GlobalAgentOps 是未来新加坡 OEM 贴牌伙伴的事,不进 nav/footer/任何文案。</div>
+      </div>
+      <div class="dec-card">
+        <span class="d-tag">决断 03</span>
+        <div class="d-title">已上岗 3 + 即将上岗 3</div>
+        <div class="d-text">诚实分层:已上岗 = 电商图文翻译 / 短剧译制 / 智能运维(带 ROI);即将上岗 = 客服 / 合规 / 投研(只示意方向,不给精确 ROI)。</div>
+      </div>
+    </div>
+
+    <div class="callout accent">
+      <span class="co-label">为什么这套组合奏效</span>
+      Self-serve 是免费的获客漏斗顶部,SLOW 评估型大客户走传统销售。<strong>同一个网站、两条客户旅程并行</strong>——这是后面五条旅程能各自顺畅运行的前提。
+    </div>
+  </section>
+
+  <!-- v4.1 新增 callout · 双站新角色分工 -->
+  <div class="callout accent" style="margin:32px 0;padding:20px 24px;background:#F6EDE6;border-left:3px solid var(--accent);border-radius:4px">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:10px;font-weight:600">★ v4.1 新增 · 双站角色重定位(按 v1.3 集团战略)</div>
+    <p style="margin-bottom:8px"><strong>di-matrix.com</strong>(集团总站,沪鼎茂)· 承载鼎茂科技整体叙事 + 三条产线(IT 智能运维 / 时空决策 / 鼎茂智能体运营)+ 国内合规业务 · 服务金融 / 运营商 / 水利水务 / 制造 / 央国企 5 大行业 · 备案号沪 ICP 备 16042692-2(已运营多年)。<strong>这不再是"di-matrix.ai 的境内副本"</strong>,而是集团门户。</p>
+    <p style="margin-bottom:8px"><strong>di-matrix.ai</strong>(出海延伸,鼎茂香港)· 主要面向出海企业的 Agent 数字员工平台 · 承载出海业务(跨境电商图文翻译 / 短剧译制 / 智能运维出海)+ AI Gateway / Token 转售业务 · 客户为出海企业 / 持牌金融 / 海外渠道。<strong>本文档描述的就是 di-matrix.ai 的完整设计。</strong></p>
+    <p style="margin-bottom:0"><strong>brain.di-matrix.com</strong>(产品 Console / DEMO)· 客户登录 + Agent Console + Foundations 后台。两个站都通过它进入实际产品。</p>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <!-- § 2 架构 -->
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <section id="part2">
+    <div class="sec-num">§ 2 · 对话式编排架构</div>
+    <h2>小迪是<span class="accent">第一位接待你的同事。</span></h2>
+    <p class="sec-lede">官网不再是"网站 + 聊天框",而是一个会接待的编排团队。小迪听一句话就分诊——大多数情况下导购路由(把你带到合适的页面或 Agent),能直接干活时也干。</p>
+
+    <div class="diagram">
+      <svg viewBox="0 0 980 540" xmlns="http://www.w3.org/2000/svg" font-family="Geist,Inter,sans-serif">
+        <rect width="980" height="540" fill="#FBF9F3"/>
+
+        <!-- Customer top -->
+        <g transform="translate(400, 24)">
+          <rect width="180" height="50" rx="10" fill="#fff" stroke="#C4BCA9" stroke-width="1.5"/>
+          <text x="90" y="22" font-size="13" font-weight="600" fill="#181715" text-anchor="middle">客户</text>
+          <text x="90" y="38" font-size="10" fill="#7A746A" text-anchor="middle" font-family="JetBrains Mono, monospace">一句话说出意图</text>
+        </g>
+        <line x1="490" y1="74" x2="490" y2="108" stroke="#8B3A1F" stroke-width="1.5"/>
+        <path d="M490 108 l-5 -8 h10 z" fill="#8B3A1F"/>
+
+        <!-- Orchestrator -->
+        <g transform="translate(330, 112)">
+          <rect width="320" height="86" rx="12" fill="#1F1B16" stroke="#8B3A1F" stroke-width="2"/>
+          <circle cx="40" cy="42" r="22" fill="#8B3A1F"/>
+          <text x="40" y="49" font-size="18" font-weight="700" fill="white" text-anchor="middle" font-family="Noto Serif SC,serif">迪</text>
+          <text x="80" y="34" font-family="Fraunces,serif" font-size="17" font-weight="600" fill="#F0EBE0">小迪 · Dee</text>
+          <text x="80" y="52" font-size="10.5" fill="#D9A876">主 Agent · Orchestrator</text>
+          <text x="80" y="70" font-size="10" fill="#A89A85" font-family="JetBrains Mono,monospace">分诊 · 路由 · 编排 · 干活</text>
+        </g>
+
+        <!-- branch left: 路由(优先) -->
+        <line x1="410" y1="198" x2="240" y2="252" stroke="#0E5FFF" stroke-width="1.5"/>
+        <path d="M240 252 l2 -9 l6 6 z" fill="#0E5FFF"/>
+        <g transform="translate(80, 254)">
+          <rect width="280" height="38" rx="8" fill="#ECF1FF" stroke="#0E5FFF"/>
+          <text x="140" y="24" font-size="12" font-weight="600" fill="#0A3B99" text-anchor="middle">模式 A · 导购路由(优先)</text>
+        </g>
+
+        <!-- branch right: 干活 -->
+        <line x1="570" y1="198" x2="740" y2="252" stroke="#2D6A3F" stroke-width="1.5"/>
+        <path d="M740 252 l-8 -3 l4 -7 z" fill="#2D6A3F"/>
+        <g transform="translate(620, 254)">
+          <rect width="280" height="38" rx="8" fill="#EDF2EC" stroke="#2D6A3F"/>
+          <text x="140" y="24" font-size="12" font-weight="600" fill="#2D6A3F" text-anchor="middle">模式 B · 直接调子 Agent 干活</text>
+        </g>
+
+        <!-- pages row (left destination) -->
+        <g transform="translate(80, 322)" font-size="10.5">
+          <text x="0" y="0" font-family="JetBrains Mono,monospace" font-size="9.5" fill="#7A746A" letter-spacing="0.06em">路由到页面 ·</text>
+          <g transform="translate(0, 14)">
+            <rect width="86" height="32" rx="6" fill="#fff" stroke="#C4BCA9"/>
+            <text x="43" y="20" text-anchor="middle">/agents</text>
+          </g>
+          <g transform="translate(94, 14)">
+            <rect width="86" height="32" rx="6" fill="#fff" stroke="#C4BCA9"/>
+            <text x="43" y="20" text-anchor="middle">/pricing</text>
+          </g>
+          <g transform="translate(188, 14)">
+            <rect width="86" height="32" rx="6" fill="#fff" stroke="#C4BCA9"/>
+            <text x="43" y="20" text-anchor="middle">/solutions</text>
+          </g>
+          <g transform="translate(0, 54)">
+            <rect width="86" height="32" rx="6" fill="#fff" stroke="#C4BCA9"/>
+            <text x="43" y="20" text-anchor="middle">/security</text>
+          </g>
+          <g transform="translate(94, 54)">
+            <rect width="86" height="32" rx="6" fill="#fff" stroke="#C4BCA9"/>
+            <text x="43" y="20" text-anchor="middle">/customers</text>
+          </g>
+          <g transform="translate(188, 54)">
+            <rect width="86" height="32" rx="6" fill="#fff" stroke="#C4BCA9"/>
+            <text x="43" y="20" text-anchor="middle">/contact</text>
+          </g>
+        </g>
+
+        <!-- sub agents (right destination) -->
+        <g transform="translate(620, 322)">
+          <text font-family="JetBrains Mono,monospace" font-size="9.5" fill="#7A746A" letter-spacing="0.06em">调度子 Agent · 已上岗 3 + 即将 3</text>
+          <g transform="translate(0, 14)">
+            <rect width="86" height="32" rx="6" fill="#fff" stroke="#2D6A3F" stroke-width="1.3"/>
+            <circle cx="14" cy="16" r="8" fill="#D97706"/><text x="14" y="20" font-size="9" font-weight="700" fill="white" text-anchor="middle">译</text>
+            <text x="28" y="20" font-size="9.5" fill="#181715">电商翻译</text>
+          </g>
+          <g transform="translate(94, 14)">
+            <rect width="86" height="32" rx="6" fill="#fff" stroke="#2D6A3F" stroke-width="1.3"/>
+            <circle cx="14" cy="16" r="8" fill="#C9A227"/><text x="14" y="20" font-size="9" font-weight="700" fill="white" text-anchor="middle">剧</text>
+            <text x="28" y="20" font-size="9.5" fill="#181715">短剧译制</text>
+          </g>
+          <g transform="translate(188, 14)">
+            <rect width="86" height="32" rx="6" fill="#fff" stroke="#2D6A3F" stroke-width="1.3"/>
+            <circle cx="14" cy="16" r="8" fill="#5B2C82"/><text x="14" y="20" font-size="9" font-weight="700" fill="white" text-anchor="middle">运</text>
+            <text x="28" y="20" font-size="9.5" fill="#181715">智能运维</text>
+          </g>
+          <g transform="translate(0, 54)" opacity="0.55">
+            <rect width="86" height="32" rx="6" fill="#fff" stroke="#0E5FFF" stroke-dasharray="3 2"/>
+            <circle cx="14" cy="16" r="8" fill="#1A6B3C"/><text x="14" y="20" font-size="9" font-weight="700" fill="white" text-anchor="middle">客</text>
+            <text x="28" y="20" font-size="9.5" fill="#181715">客服</text>
+          </g>
+          <g transform="translate(94, 54)" opacity="0.55">
+            <rect width="86" height="32" rx="6" fill="#fff" stroke="#0E5FFF" stroke-dasharray="3 2"/>
+            <circle cx="14" cy="16" r="8" fill="#B45309"/><text x="14" y="20" font-size="9" font-weight="700" fill="white" text-anchor="middle">规</text>
+            <text x="28" y="20" font-size="9.5" fill="#181715">合规</text>
+          </g>
+          <g transform="translate(188, 54)" opacity="0.55">
+            <rect width="86" height="32" rx="6" fill="#fff" stroke="#0E5FFF" stroke-dasharray="3 2"/>
+            <circle cx="14" cy="16" r="8" fill="#0E5FFF"/><text x="14" y="20" font-size="9" font-weight="700" fill="white" text-anchor="middle">投</text>
+            <text x="28" y="20" font-size="9.5" fill="#181715">投研</text>
+          </g>
+        </g>
+
+        <!-- Gateway -->
+        <line x1="220" y1="404" x2="220" y2="438" stroke="#C4BCA9" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <line x1="760" y1="404" x2="760" y2="438" stroke="#C4BCA9" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <g transform="translate(330, 440)">
+          <rect width="320" height="56" rx="10" fill="#fff" stroke="#C4BCA9"/>
+          <text x="160" y="24" font-size="12" font-weight="600" fill="#181715" text-anchor="middle">DM-Link · AI Gateway 底层</text>
+          <text x="160" y="44" font-size="10" fill="#7A746A" text-anchor="middle" font-family="JetBrains Mono,monospace">路由 · 计费 · 合规 · 多模型供应</text>
+        </g>
+      </svg>
+    </div>
+    <p class="diagram-cap">▲ 主 Agent 编排逻辑 · 导购优先 / 能干则干 · 底层统一走 DM-Link</p>
+
+    <h3><span class="marker">2.1</span>小迪的四个职责</h3>
+    <ul class="bul">
+      <li><strong>分诊</strong> · 一句话判断客户属于哪条旅程(FAST/SLOW)、哪个场景(电商/短剧/运维/金融)、意图深度</li>
+      <li><strong>路由(优先)</strong> · 大多数情况引导到合适的页面或 Agent,不自己长篇答复</li>
+      <li><strong>编排</strong> · 复杂意图时拆解任务、串联多个子 Agent(如短剧译制 + 电商图文翻译)</li>
+      <li><strong>干活(次优先)</strong> · 轻量、能当场出结果的请求直接调子 Agent 在对话里返回</li>
+    </ul>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <!-- § 3 首页与全站布局 -->
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <section id="part3">
+    <div class="sec-num">§ 3 · 首页与全站布局原则</div>
+    <h2>静态信息为主,<span class="accent">对话以小入口形式存在。</span></h2>
+    <p class="sec-lede">首页 Hero 是两栏:左栏定位叙事 + 右栏团队状态面板。小迪以"命令栏"形态出现在 CTA 下方——显眼但克制,不抢公司定位的主角位。全站右下浮窗启动器常驻,任何页面都能一键调出小迪。</p>
+
+    <div class="diagram">
+      <svg viewBox="0 0 980 460" xmlns="http://www.w3.org/2000/svg" font-family="Geist,Inter,sans-serif">
+        <defs>
+          <linearGradient id="hbgMini" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FAFAF7"/>
+            <stop offset="100%" stop-color="#E9F0FF"/>
+          </linearGradient>
+        </defs>
+        <rect width="980" height="460" fill="#fff"/>
+
+        <!-- nav -->
+        <rect width="980" height="36" fill="#fff"/>
+        <line x1="0" y1="36" x2="980" y2="36" stroke="#DCD7C8"/>
+        <rect x="32" y="12" width="14" height="14" rx="3" fill="#0E5FFF"/>
+        <text x="52" y="22" font-size="10" font-weight="700" fill="#181715">di-matrix</text>
+        <text x="106" y="22" font-size="8" fill="#0E5FFF">.ai</text>
+        <g font-size="9" fill="#3D3D3A">
+          <text x="240" y="22">Workforce</text>
+          <text x="304" y="22">Use Cases</text>
+          <text x="372" y="22">Marketplace</text>
+          <text x="450" y="22">Customers</text>
+          <text x="516" y="22">Pricing</text>
+        </g>
+        <rect x="820" y="8" width="76" height="22" rx="4" fill="#0E5FFF"/>
+        <text x="858" y="22" font-size="9" font-weight="600" fill="#fff" text-anchor="middle">Open Console</text>
+
+        <!-- HERO -->
+        <rect x="0" y="36" width="980" height="296" fill="url(#hbgMini)"/>
+
+        <!-- LEFT zone -->
+        <g transform="translate(60, 70)">
+          <rect width="180" height="18" rx="9" fill="#fff" stroke="#0E5FFF"/>
+          <text x="90" y="13" font-size="8" font-weight="600" fill="#0A3B99" text-anchor="middle">ENTERPRISE AGENT PLATFORM</text>
+          <text x="0" y="58" font-family="Manrope" font-size="28" font-weight="800" fill="#1A1A1A">Where global AI</text>
+          <text x="0" y="88" font-family="Manrope" font-size="28" font-weight="800" fill="#0E5FFF">agents go to work.</text>
+          <text x="0" y="118" font-size="11" fill="#3D3D3A">为出海企业打造可上岗的数字员工——</text>
+          <text x="0" y="134" font-size="11" fill="#3D3D3A">已有 3 类上岗,3 类即将就绪。</text>
+          <rect x="0" y="152" width="116" height="34" rx="6" fill="#0E5FFF"/>
+          <text x="58" y="173" font-size="11" font-weight="600" fill="#fff" text-anchor="middle">Open Console</text>
+          <rect x="126" y="152" width="116" height="34" rx="6" fill="#fff" stroke="#0E5FFF"/>
+          <text x="184" y="173" font-size="11" font-weight="600" fill="#0E5FFF" text-anchor="middle">申请演示</text>
+
+          <!-- Command bar -->
+          <g transform="translate(0, 200)">
+            <text x="0" y="-4" font-size="8" font-weight="600" fill="#6B6B66" font-family="JetBrains Mono,monospace">或直接问小迪:</text>
+            <rect width="400" height="34" rx="8" fill="#fff" stroke="#0E5FFF" stroke-width="1.5"/>
+            <circle cx="18" cy="17" r="9" fill="#8B3A1F"/>
+            <text x="18" y="21" font-size="9" font-weight="700" fill="#fff" text-anchor="middle" font-family="Noto Serif SC,serif">迪</text>
+            <text x="34" y="21" font-size="10" fill="#6B6B66">问小迪 · Ask Dee · 翻译我的商品主图…</text>
+            <rect x="354" y="6" width="40" height="22" rx="4" fill="#0E5FFF"/>
+            <text x="374" y="21" font-size="11" fill="#fff" text-anchor="middle">↑</text>
+          </g>
+        </g>
+
+        <!-- RIGHT zone team status -->
+        <g transform="translate(600, 60)">
+          <rect width="320" height="252" rx="10" fill="#1F1B16" stroke="#3A332A"/>
+          <text x="16" y="22" font-size="9" font-weight="700" fill="#7AA3FF" font-family="JetBrains Mono,monospace" letter-spacing="0.08em">// YOUR DIGITAL WORKFORCE</text>
+          <text x="16" y="44" font-family="Fraunces,serif" font-size="15" font-weight="600" fill="#F0EBE0">小迪会调度的这支团队</text>
+          <text x="16" y="68" font-size="9" font-weight="700" fill="#7FCF9A" font-family="JetBrains Mono,monospace">● 已上岗 · 3</text>
+          <g transform="translate(16, 76)">
+            <rect width="288" height="36" rx="6" fill="#2A241C"/>
+            <circle cx="18" cy="18" r="11" fill="#D97706"/><text x="18" y="22" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">译</text>
+            <text x="36" y="16" font-size="10" font-weight="600" fill="#F0EBE0">电商图文翻译</text>
+            <text x="36" y="30" font-size="8" fill="#A89A85">跨境电商</text>
+            <text x="276" y="24" font-size="9" fill="#34D399" font-weight="700" text-anchor="end">-70%</text>
+          </g>
+          <g transform="translate(16, 118)">
+            <rect width="288" height="36" rx="6" fill="#2A241C"/>
+            <circle cx="18" cy="18" r="11" fill="#C9A227"/><text x="18" y="22" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">剧</text>
+            <text x="36" y="16" font-size="10" font-weight="600" fill="#F0EBE0">短剧译制</text>
+            <text x="36" y="30" font-size="8" fill="#A89A85">短剧出海</text>
+            <text x="276" y="24" font-size="9" fill="#34D399" font-weight="700" text-anchor="end">-80%</text>
+          </g>
+          <g transform="translate(16, 160)">
+            <rect width="288" height="36" rx="6" fill="#2A241C"/>
+            <circle cx="18" cy="18" r="11" fill="#5B2C82"/><text x="18" y="22" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">运</text>
+            <text x="36" y="16" font-size="10" font-weight="600" fill="#F0EBE0">智能运维</text>
+            <text x="36" y="30" font-size="8" fill="#A89A85">IT · AIOps</text>
+            <text x="276" y="24" font-size="9" fill="#34D399" font-weight="700" text-anchor="end">-60%</text>
+          </g>
+          <line x1="16" y1="208" x2="304" y2="208" stroke="#3A332A" stroke-dasharray="2 2"/>
+          <text x="16" y="222" font-size="9" font-weight="700" fill="#7AA3FF" font-family="JetBrains Mono,monospace">● 即将上岗 · 3 · 客 / 规 / 投</text>
+          <text x="16" y="242" font-size="9" font-weight="500" fill="#D9A876">查看全部 →</text>
+        </g>
+
+        <!-- Floating launcher -->
+        <g transform="translate(826, 350)">
+          <rect width="120" height="34" rx="17" fill="#1F1B16" stroke="#8B3A1F" stroke-width="1.2"/>
+          <circle cx="18" cy="17" r="10" fill="#8B3A1F"/>
+          <text x="18" y="21" font-size="9" font-weight="700" fill="#fff" text-anchor="middle" font-family="Noto Serif SC,serif">迪</text>
+          <text x="32" y="21" font-size="9" font-weight="600" fill="#F0EBE0">问小迪 · Ask Dee</text>
+          <circle cx="110" cy="10" r="3" fill="#34D399"/>
+        </g>
+        <g>
+          <path d="M880 396 Q880 420 840 420" stroke="#8B3A1F" stroke-dasharray="2 2" opacity="0.6" fill="none"/>
+          <text x="836" y="426" font-size="9" fill="#8B3A1F" font-family="JetBrains Mono,monospace" text-anchor="end">↗ 全站常驻 · fixed bottom-right</text>
+        </g>
+
+        <!-- Sections below indicator -->
+        <line x1="0" y1="332" x2="980" y2="332" stroke="#ECE7DC"/>
+        <g transform="translate(60, 348)" font-size="9" fill="#9C9CB0" font-family="JetBrains Mono,monospace" letter-spacing="0.1em">
+          <text>↓ ROI 数据带 · 三旗舰 Agent · 双轨合规 · 客户证言 · 页脚 ↓</text>
+        </g>
+      </svg>
+    </div>
+    <p class="diagram-cap">▲ 首页 M-01 v4.0 α · 静态主导 + 命令栏入口 + 团队状态面板 + 全站浮窗</p>
+
+    <h3><span class="marker">3.1</span>三种对话入口并存</h3>
+    <table>
+      <thead>
+        <tr><th style="width:24%">入口</th><th style="width:18%">触发方式</th><th>角色</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>首页命令栏</strong></td><td>点击 / 键入 / ⌘K</td><td>FAST 客户首屏意图捕获 · placeholder 循环展示能力</td></tr>
+        <tr><td><strong>右下浮窗启动器</strong></td><td>点击</td><td>全站(所有页面)常驻 · 滚动到任何位置都可达</td></tr>
+        <tr><td><strong>/chat 全屏对话页</strong></td><td>直接 URL · 移动端默认</td><td>沉浸式深度对话 · 复合任务编排</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <!-- § 4 定价漏斗 -->
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <section id="part4">
+    <div class="sec-num">§ 4 · 定价与转化漏斗</div>
+    <h2>Self-serve 是<span class="accent">线索引擎</span>,不是收入主体。</h2>
+    <p class="sec-lede">Starter $99 / ChatBox 免登录试用让客户以零摩擦上手;用量越界自动触发 PQL → SDR 主动接洽 → Enterprise 合同。这条暗线串起五条用户旅程中的转化时刻。</p>
+
+    <div class="pq-funnel">
+      <div class="pq-row">
+        <div class="pq-step">
+          <div class="pq-stage">入口 · FAST</div>
+          <div class="pq-box">
+            <div class="pq-name">ChatBox / Starter</div>
+            <div class="pq-desc">免登录试用 · $99 自助开通 · 无信用卡</div>
+          </div>
+        </div>
+        <div class="pq-step">
+          <div class="pq-stage">使用 · 埋点</div>
+          <div class="pq-box">
+            <div class="pq-name">行为监测</div>
+            <div class="pq-desc">月消耗 / 调用量 / 团队席位增长</div>
+          </div>
+        </div>
+        <div class="pq-step trigger">
+          <div class="pq-stage">阈值 · 触发</div>
+          <div class="pq-box">
+            <div class="pq-name">PQL 触发</div>
+            <div class="pq-desc">月消耗 ≥ $500 或 席位 ≥ 5,自动生成线索</div>
+          </div>
+        </div>
+        <div class="pq-step enterprise">
+          <div class="pq-stage">承接 · SLOW</div>
+          <div class="pq-box">
+            <div class="pq-name">SDR 介入</div>
+            <div class="pq-desc">主动联系 · Growth / Enterprise · 双轨合同</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3><span class="marker">4.1</span>三档定价(Pricing)</h3>
+    <table>
+      <thead>
+        <tr><th>档位</th><th>价格</th><th>目标客户</th><th>角色</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Starter</strong></td>
+          <td class="mono-cell">$99 / 月</td>
+          <td>个人 / 小团队</td>
+          <td>Self-serve 入口 · PQL 漏斗顶部 · <strong>不背收入指标</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Growth</strong></td>
+          <td class="mono-cell">$999 / 月起</td>
+          <td>中小企业(5-30 人)</td>
+          <td>团队级 · Self-serve + 简单合同</td>
+        </tr>
+        <tr>
+          <td><strong>Enterprise</strong></td>
+          <td class="mono-cell">报价</td>
+          <td>大型企业 / 持牌金融</td>
+          <td>双轨合规(HK + 沪)· Foundations Credit · BD 跟进</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout good">
+      <span class="co-label">对外口径统一</span>
+      永远不说"我们不做 SMB"。对内清楚:<strong>Self-serve 不背收入指标,只背 PQL 数量</strong>。SMB 自助付费是顺带的现金流,真正的产出是"喂给销售的高意向线索"和"可披露的真实使用案例"。
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <!-- § 5 五条用户旅程 -->
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <section id="part5">
+    <div class="sec-num">§ 5 · 五条用户旅程</div>
+    <h2>同一个网站,<span class="accent">五种走法。</span></h2>
+    <p class="sec-lede">每条旅程对应一类典型客户。三 FAST(🅐 跨境电商 / 🅒 短剧出海 / 🅔 老客户)+ 两 SLOW(🅑 持牌金融 / 🅓 IT 运维)。每条旅程都有对应的页面路径与转化触发器,共同覆盖整个 di-matrix.ai 网站的所有关键页面。</p>
+
+    <!-- ────────── JOURNEY A · 跨境电商 ────────── -->
+    <div class="journey j-A" id="j-a">
+      <div class="journey-head">
+        <span class="j-num">A</span>
+        <div class="j-title">
+          <h3>🅐 跨境电商出海 · Self-serve → PQL → Sales-assisted</h3>
+          <div class="j-meta"><strong>客户</strong> 跨境电商运营 / 小老板 · <strong>类型</strong> FAST 探索 · <strong>转化路径</strong> $99 → 月消耗 ≥$500 → SDR 接洽</div>
+        </div>
+      </div>
+      <div class="j-summary">
+        小张运营一个跨境电商品牌(美区 + 欧区),每周要把数十张商品主图翻成英语/西班牙语/德语。从 Google 搜索"跨境电商图片翻译"找到 di-matrix.ai,3 分钟内通过命令栏对话看到现场翻译效果,15 分钟内在 Console 跑通批量翻译,2 周后月消耗 $800 触发 PQL → SDR 主动联系升级 Growth + 接更多 Agent。
+      </div>
+      <div class="j-steps">
+
+        <!-- A.1 -->
+        <div class="j-step">
+          <div class="step-img">
+            <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="280" height="180" fill="#FAFAF7"/>
+              <rect width="280" height="20" fill="#fff"/><line y1="20" x2="280" y2="20" stroke="#DCD7C8"/>
+              <rect x="10" y="6" width="8" height="8" rx="2" fill="#0E5FFF"/>
+              <text x="22" y="13" font-size="7" font-weight="700" fill="#181715">di-matrix.ai</text>
+              <rect x="220" y="3" width="50" height="14" rx="3" fill="#0E5FFF"/>
+              <text x="245" y="13" font-size="6.5" fill="#fff" text-anchor="middle">Console</text>
+              <!-- Hero -->
+              <rect x="0" y="20" width="280" height="120" fill="#E9F0FF"/>
+              <rect x="14" y="28" width="80" height="8" rx="4" fill="#fff" stroke="#0E5FFF"/>
+              <text x="54" y="34" font-size="5" fill="#0A3B99" text-anchor="middle" font-weight="700">ENTERPRISE AGENT PLATFORM</text>
+              <text x="14" y="56" font-family="Manrope" font-size="13" font-weight="800" fill="#1A1A1A">Where global AI</text>
+              <text x="14" y="71" font-family="Manrope" font-size="13" font-weight="800" fill="#0E5FFF">agents go to work.</text>
+              <text x="14" y="86" font-size="6" fill="#3D3D3A">为出海企业打造可上岗的数字员工</text>
+              <rect x="14" y="92" width="50" height="14" rx="3" fill="#0E5FFF"/>
+              <text x="39" y="101" font-size="6" font-weight="600" fill="#fff" text-anchor="middle">Open Console</text>
+              <rect x="68" y="92" width="50" height="14" rx="3" fill="#fff" stroke="#0E5FFF"/>
+              <text x="93" y="101" font-size="6" font-weight="600" fill="#0E5FFF" text-anchor="middle">申请演示</text>
+              <!-- command bar highlighted -->
+              <rect x="14" y="112" width="156" height="18" rx="4" fill="#fff" stroke="#0E5FFF" stroke-width="1.5"/>
+              <circle cx="22" cy="121" r="5" fill="#8B3A1F"/>
+              <text x="22" y="123" font-size="5" fill="#fff" text-anchor="middle" font-weight="700">迪</text>
+              <text x="30" y="123" font-size="5.5" fill="#3D3D3A">问小迪 · 翻译我的商品主图…</text>
+              <rect x="150" y="115" width="14" height="12" rx="2" fill="#0E5FFF"/>
+              <text x="157" y="123" font-size="7" fill="#fff" text-anchor="middle">↑</text>
+              <!-- right panel collapsed -->
+              <rect x="180" y="28" width="92" height="106" rx="4" fill="#1F1B16"/>
+              <text x="186" y="37" font-size="4.5" fill="#7AA3FF" font-family="JetBrains Mono">// WORKFORCE</text>
+              <rect x="186" y="44" width="80" height="14" rx="2" fill="#2A241C"/><circle cx="192" cy="51" r="3" fill="#D97706"/><text x="200" y="53" font-size="5" fill="#F0EBE0">电商翻译 -70%</text>
+              <rect x="186" y="62" width="80" height="14" rx="2" fill="#2A241C"/><circle cx="192" cy="69" r="3" fill="#C9A227"/><text x="200" y="71" font-size="5" fill="#F0EBE0">短剧译制 -80%</text>
+              <rect x="186" y="80" width="80" height="14" rx="2" fill="#2A241C"/><circle cx="192" cy="87" r="3" fill="#5B2C82"/><text x="200" y="89" font-size="5" fill="#F0EBE0">智能运维 -60%</text>
+              <rect x="180" y="148" width="84" height="20" rx="10" fill="#1F1B16" stroke="#8B3A1F"/>
+              <circle cx="190" cy="158" r="5" fill="#8B3A1F"/>
+              <text x="190" y="160" font-size="4.5" fill="#fff" text-anchor="middle" font-weight="700">迪</text>
+              <text x="200" y="161" font-size="5" fill="#F0EBE0">问小迪 · Ask Dee</text>
+              <!-- highlight marker -->
+              <rect x="12" y="110" width="160" height="22" rx="6" fill="none" stroke="#D97706" stroke-width="1.5" stroke-dasharray="3 2"/>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-num"><span class="sn-dot">1</span>STEP 1 · ARRIVAL</div>
+            <h4>从 Google 搜索"跨境电商图片翻译"进入首页</h4>
+            <span class="step-page">M-01 · /</span>
+            <p>小张在工作流里搜"跨境电商主图翻译怎么做",Google AI Overviews 引用了 di-matrix.ai 的电商图文翻译 Agent 介绍页。他点进首页——看到大字 "Where global AI agents go to work.",右侧团队面板里"电商图文翻译 -70%"一眼可见。</p>
+            <p><strong>关键转化点</strong> · 首屏 Hero 命令栏 placeholder 正在循环展示"翻译我的商品主图…",和他的需求精确匹配——降低了对话冷启动门槛。</p>
+            <div class="step-tags"><span class="tag tag-on">FAST 入口</span><span class="tag tag-blue">SSR · GEO 可索引</span></div>
+          </div>
+        </div>
+
+        <!-- A.2 -->
+        <div class="j-step">
+          <div class="step-img">
+            <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="280" height="180" fill="#FAF8F3"/>
+              <!-- sidebar -->
+              <rect width="60" height="180" fill="#1F1B16"/>
+              <rect x="6" y="10" width="48" height="10" rx="2" fill="none" stroke="#8B3A1F"/>
+              <text x="30" y="17" font-size="5" fill="#D9A876" text-anchor="middle">+ 新对话</text>
+              <text x="6" y="34" font-size="4.5" fill="#7AA3FF" font-family="JetBrains Mono">// 数字员工</text>
+              <rect x="6" y="40" width="48" height="10" rx="2" fill="#2A241C"/>
+              <circle cx="11" cy="45" r="3" fill="#D97706"/>
+              <text x="16" y="47" font-size="5" fill="#F0EBE0">电商翻译</text>
+              <rect x="6" y="54" width="48" height="10" rx="2" fill="#2A241C"/>
+              <circle cx="11" cy="59" r="3" fill="#C9A227"/>
+              <text x="16" y="61" font-size="5" fill="#F0EBE0">短剧译制</text>
+
+              <!-- chat area -->
+              <rect x="60" y="0" width="220" height="180" fill="#FAF8F3"/>
+              <rect x="60" y="0" width="220" height="18" fill="#fff"/>
+              <line x1="60" y1="18" x2="280" y2="18" stroke="#ECE7DC"/>
+              <circle cx="72" cy="9" r="5" fill="#8B3A1F"/>
+              <text x="72" y="11" font-size="5" font-weight="700" fill="#fff" text-anchor="middle">迪</text>
+              <text x="80" y="11" font-size="5.5" fill="#1A1A1A" font-weight="700">小迪 · Dee</text>
+              <!-- user msg -->
+              <rect x="166" y="28" width="100" height="18" rx="6" fill="#1A1A1A"/>
+              <text x="216" y="40" font-size="5.5" fill="#fff" text-anchor="middle">能翻译商品图吗?</text>
+              <!-- dee msg -->
+              <circle cx="68" cy="58" r="5" fill="#8B3A1F"/>
+              <rect x="76" y="50" width="160" height="18" rx="6" fill="#fff" stroke="#ECE7DC"/>
+              <text x="82" y="62" font-size="5.5" fill="#3D3D3A">可以,贴上来我让 Agent 跑一下</text>
+              <!-- execution card -->
+              <rect x="76" y="74" width="180" height="74" rx="4" fill="#FCF5D9" stroke="#D9B441"/>
+              <circle cx="84" cy="84" r="4" fill="#D97706"/>
+              <text x="84" y="86" font-size="4" font-weight="700" fill="#fff" text-anchor="middle">译</text>
+              <text x="92" y="82" font-size="4" font-weight="600" fill="#5d4a13" font-family="JetBrains Mono">CALLING · 电商图文翻译</text>
+              <text x="240" y="84" font-size="5" fill="#1A6B3C" text-anchor="end" font-weight="700">✓ 2.4s</text>
+              <rect x="84" y="92" width="164" height="3" rx="1" fill="#2D6A3F"/>
+              <rect x="84" y="100" width="40" height="22" rx="2" fill="#fff" stroke="#DCD7C8"/>
+              <text x="104" y="108" font-size="3.5" fill="#9C9CB0" text-anchor="middle">原图(中)</text>
+              <text x="128" y="113" font-size="6" fill="#D97706">→</text>
+              <rect x="134" y="100" width="40" height="22" rx="2" fill="#fff" stroke="#D9B441"/>
+              <text x="154" y="108" font-size="3.5" fill="#D97706" text-anchor="middle" font-weight="600">译图(英)</text>
+              <text x="184" y="110" font-family="Manrope" font-size="8" font-weight="700" fill="#1A1A1A">-70%</text>
+              <text x="184" y="118" font-size="3.5" fill="#6B6B66">成本</text>
+              <text x="208" y="110" font-family="Manrope" font-size="8" font-weight="700" fill="#1A1A1A">2.4s</text>
+              <text x="208" y="118" font-size="3.5" fill="#6B6B66">耗时</text>
+              <!-- input bar -->
+              <rect x="76" y="158" width="180" height="14" rx="4" fill="#fff" stroke="#0E5FFF"/>
+              <text x="82" y="167" font-size="5" fill="#9C9CB0">继续问小迪…</text>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-num"><span class="sn-dot">2</span>STEP 2 · CONVERSATION</div>
+            <h4>命令栏对话:小迪现场翻译一张商品图</h4>
+            <span class="step-page">M-15 · /chat 或 浮层模式</span>
+            <p>小张点 Hero 命令栏,问"能翻译商品图吗?"。小迪秒答:"可以,贴上来我让电商图文翻译 Agent 跑一下。"小张拖了一张主图,2.4 秒内出译图——并展示 -70% 成本对比、12 种支持语言的能力卡。这是<strong>架构蓝图 §4 的 Turn 1:轻量请求 → 当场干活</strong>。</p>
+            <p><strong>关键转化点</strong> · "亲眼看到产出"是任何文案都比不上的信任建立。小迪结尾问"要试试别的语言,还是看完整能力页?"——给出三个 route chip。</p>
+            <div class="step-tags"><span class="tag tag-on">FAST 对话</span><span class="tag tag-purple">CSR · 对话浮层</span></div>
+          </div>
+        </div>
+
+        <!-- A.3 -->
+        <div class="j-step">
+          <div class="step-img">
+            <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="280" height="180" fill="#FAFAF7"/>
+              <rect width="280" height="16" fill="#fff"/>
+              <text x="10" y="11" font-size="6" font-weight="700" fill="#181715">di-matrix.ai / agents / translate-pro</text>
+              <!-- left bar -->
+              <rect x="0" y="16" width="60" height="164" fill="#1F1B16"/>
+              <text x="6" y="28" font-size="4.5" fill="#7AA3FF" font-family="JetBrains Mono">// AGENTS</text>
+              <rect x="4" y="32" width="52" height="10" rx="2" fill="#2A241C" stroke="#D97706"/>
+              <text x="10" y="39" font-size="5" fill="#F0EBE0">电商图文翻译</text>
+              <text x="10" y="50" font-size="5" fill="#A89A85">短剧译制</text>
+              <text x="10" y="60" font-size="5" fill="#A89A85">智能运维</text>
+              <!-- main -->
+              <rect x="60" y="16" width="220" height="164" fill="#FAFAF7"/>
+              <circle cx="80" cy="38" r="14" fill="#D97706"/>
+              <text x="80" y="44" font-size="14" font-weight="800" fill="#fff" text-anchor="middle">译</text>
+              <text x="100" y="32" font-size="5" font-weight="500" fill="#6B6B66">L10N · 跨境电商 · LIVE</text>
+              <text x="100" y="44" font-family="Manrope" font-size="12" font-weight="700" fill="#1A1A1A">电商图文翻译 Agent</text>
+              <!-- ROI box -->
+              <rect x="76" y="60" width="196" height="34" rx="4" fill="#FCF5D9" stroke="#D9B441"/>
+              <text x="84" y="69" font-size="4.5" font-weight="600" fill="#5d4a13" font-family="JetBrains Mono">REAL CUSTOMER OUTCOME</text>
+              <text x="84" y="80" font-family="Manrope" font-size="9" font-weight="700" fill="#1A1A1A">-70% 单图成本</text>
+              <text x="156" y="80" font-family="Manrope" font-size="9" font-weight="700" fill="#1A1A1A">5× 上架效率</text>
+              <text x="84" y="90" font-size="5" fill="#3D3D3A">某出海 Top10 商家验证 · 3 个月</text>
+              <!-- tabs -->
+              <text x="76" y="108" font-size="6" fill="#0E5FFF" font-weight="600">能力</text>
+              <text x="106" y="108" font-size="6" fill="#6B6B66">案例</text>
+              <text x="136" y="108" font-size="6" fill="#6B6B66">价格</text>
+              <text x="166" y="108" font-size="6" fill="#6B6B66">API 文档</text>
+              <line x1="76" y1="110" x2="100" y2="110" stroke="#0E5FFF" stroke-width="2"/>
+              <!-- features list -->
+              <text x="76" y="124" font-size="5.5" fill="#3D3D3A">• OCR 前置 + 多模型路由 + 自托管 GPU 兜底</text>
+              <text x="76" y="134" font-size="5.5" fill="#3D3D3A">• 商品主图 / 详情页 / SKU 一键本地化</text>
+              <text x="76" y="144" font-size="5.5" fill="#3D3D3A">• 12 种目标语言 · 批量 API · 沙箱试用</text>
+              <!-- CTA -->
+              <rect x="76" y="156" width="80" height="18" rx="4" fill="#0E5FFF"/>
+              <text x="116" y="168" font-size="7" font-weight="700" fill="#fff" text-anchor="middle">Try Sandbox →</text>
+              <rect x="160" y="156" width="80" height="18" rx="4" fill="#fff" stroke="#0E5FFF"/>
+              <text x="200" y="168" font-size="7" font-weight="700" fill="#0E5FFF" text-anchor="middle">让小迪帮我配置 →</text>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-num"><span class="sn-dot">3</span>STEP 3 · AGENT DETAIL</div>
+            <h4>看电商图文翻译 Agent 详情页 · 验证可信度</h4>
+            <span class="step-page">M-05 · /agents/translate-pro</span>
+            <p>对话结束后小张点 "→ 看完整能力页",落到 Agent 详情页。这里有完整的能力说明、客户真实 ROI(-70% / 5×)、案例、价格、API 文档。最重要的是"<strong>让小迪帮我配置 →</strong>" 回流按钮——客户在任何 Agent 页都能一键回到对话流让小迪帮忙配。</p>
+            <p><strong>关键转化点</strong> · 详情页是 SSR 的,Google / AI 搜索都能完整抓取。营销 + 内容双重作用。</p>
+            <div class="step-tags"><span class="tag tag-blue">SSR · 静态可索引</span><span class="tag tag-on">FAST 转化前置</span></div>
+          </div>
+        </div>
+
+        <!-- A.4 -->
+        <div class="j-step">
+          <div class="step-img">
+            <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="280" height="180" fill="#FAFAF7"/>
+              <text x="140" y="20" font-family="Fraunces,serif" font-size="11" font-weight="600" fill="#1A1A1A" text-anchor="middle">透明定价 · 选适合你的档</text>
+              <!-- 3 tiers -->
+              <g transform="translate(10, 30)">
+                <rect width="84" height="138" rx="4" fill="#fff" stroke="#DCD7C8"/>
+                <text x="42" y="14" font-size="7" font-weight="600" fill="#1A1A1A" text-anchor="middle">Starter</text>
+                <text x="42" y="30" font-family="Manrope" font-size="14" font-weight="800" fill="#0E5FFF" text-anchor="middle">$99</text>
+                <text x="42" y="38" font-size="5" fill="#6B6B66" text-anchor="middle">/ 月</text>
+                <line x1="8" y1="46" x2="76" y2="46" stroke="#ECE7DC"/>
+                <text x="8" y="58" font-size="5" fill="#3D3D3A">✓ ChatBox 免登录</text>
+                <text x="8" y="68" font-size="5" fill="#3D3D3A">✓ 1 个 Agent 自助</text>
+                <text x="8" y="78" font-size="5" fill="#3D3D3A">✓ 500 Credit</text>
+                <text x="8" y="88" font-size="5" fill="#3D3D3A">✓ 邮件支持</text>
+                <rect x="8" y="98" width="68" height="16" rx="3" fill="#0E5FFF"/>
+                <text x="42" y="108" font-size="6" font-weight="600" fill="#fff" text-anchor="middle">立即开通</text>
+                <text x="42" y="126" font-size="4.5" fill="#9C9CA0" text-anchor="middle">用量增长后</text>
+                <text x="42" y="132" font-size="4.5" fill="#9C9CA0" text-anchor="middle">我们会主动帮你升级</text>
+              </g>
+              <g transform="translate(98, 30)">
+                <rect width="84" height="138" rx="4" fill="#1F1B16" stroke="#8B3A1F"/>
+                <text x="42" y="14" font-size="7" font-weight="600" fill="#F0EBE0" text-anchor="middle">Growth · 推荐</text>
+                <text x="42" y="30" font-family="Manrope" font-size="14" font-weight="800" fill="#D9A876" text-anchor="middle">$999</text>
+                <text x="42" y="38" font-size="5" fill="#A89A85" text-anchor="middle">/ 月起</text>
+                <line x1="8" y1="46" x2="76" y2="46" stroke="#3A332A"/>
+                <text x="8" y="58" font-size="5" fill="#C9BEA9">✓ 多 Agent 并用</text>
+                <text x="8" y="68" font-size="5" fill="#C9BEA9">✓ 5+ 团队席位</text>
+                <text x="8" y="78" font-size="5" fill="#C9BEA9">✓ 8000 Credit</text>
+                <text x="8" y="88" font-size="5" fill="#C9BEA9">✓ 专属客户经理</text>
+                <rect x="8" y="98" width="68" height="16" rx="3" fill="#D9A876"/>
+                <text x="42" y="108" font-size="6" font-weight="700" fill="#1A1A1A" text-anchor="middle">联系销售</text>
+              </g>
+              <g transform="translate(186, 30)">
+                <rect width="84" height="138" rx="4" fill="#fff" stroke="#DCD7C8"/>
+                <text x="42" y="14" font-size="7" font-weight="600" fill="#1A1A1A" text-anchor="middle">Enterprise</text>
+                <text x="42" y="30" font-family="Manrope" font-size="13" font-weight="800" fill="#8B3A1F" text-anchor="middle">报价</text>
+                <text x="42" y="38" font-size="5" fill="#6B6B66" text-anchor="middle">定制</text>
+                <line x1="8" y1="46" x2="76" y2="46" stroke="#ECE7DC"/>
+                <text x="8" y="58" font-size="5" fill="#3D3D3A">✓ HK + 沪 双轨</text>
+                <text x="8" y="68" font-size="5" fill="#3D3D3A">✓ SSO · 审计</text>
+                <text x="8" y="78" font-size="5" fill="#3D3D3A">✓ Foundations Credit</text>
+                <text x="8" y="88" font-size="5" fill="#3D3D3A">✓ 专属合规通道</text>
+                <rect x="8" y="98" width="68" height="16" rx="3" fill="#8B3A1F"/>
+                <text x="42" y="108" font-size="6" font-weight="600" fill="#fff" text-anchor="middle">申请演示</text>
+              </g>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-num"><span class="sn-dot">4</span>STEP 4 · PRICING + SELF-SERVE</div>
+            <h4>看 /pricing,选 Starter $99 自助开通</h4>
+            <span class="step-page">M-06 · /pricing → Console</span>
+            <p>小张点 "Try Sandbox →" 试了几张图后,确认效果,翻到 /pricing 页面。看到三档:Starter $99 / Growth $999 / Enterprise 报价。Starter 卡底部有一行<strong>"用量增长后,我们会主动帮你升级"</strong>的软提示——降低 SMB 对"被卡功能"的反感。</p>
+            <p>5 分钟内填邮箱、信用卡(可跳过)、开通 Starter,直接进 Console。</p>
+            <div class="step-tags"><span class="tag tag-on">SELF-SERVE 转化</span><span class="tag tag-blue">$99 Starter</span></div>
+          </div>
+        </div>
+
+        <!-- A.5 PQL 触发 -->
+        <div class="j-step">
+          <div class="step-img">
+            <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="280" height="180" fill="#FAFAF7"/>
+              <text x="140" y="16" font-size="6" font-weight="600" fill="#7A746A" font-family="JetBrains Mono" letter-spacing="0.1em" text-anchor="middle">// CONSOLE · 第 14 天 · 用量看板</text>
+              <!-- usage chart -->
+              <rect x="14" y="26" width="252" height="74" rx="4" fill="#fff" stroke="#DCD7C8"/>
+              <text x="20" y="38" font-size="5.5" fill="#6B6B66">本月消耗</text>
+              <text x="20" y="54" font-family="Manrope" font-size="16" font-weight="800" fill="#1A1A1A">$812</text>
+              <text x="60" y="54" font-size="5" fill="#1A6B3C">↑ 阈值 $500 已达</text>
+              <!-- bar chart -->
+              <g transform="translate(140, 36)">
+                <rect x="0" y="50" width="6" height="6" fill="#0E5FFF"/>
+                <rect x="10" y="44" width="6" height="12" fill="#0E5FFF"/>
+                <rect x="20" y="36" width="6" height="20" fill="#0E5FFF"/>
+                <rect x="30" y="40" width="6" height="16" fill="#0E5FFF"/>
+                <rect x="40" y="28" width="6" height="28" fill="#0E5FFF"/>
+                <rect x="50" y="22" width="6" height="34" fill="#0E5FFF"/>
+                <rect x="60" y="14" width="6" height="42" fill="#0E5FFF"/>
+                <line x1="-2" y1="38" x2="70" y2="38" stroke="#A53224" stroke-dasharray="2 2"/>
+                <text x="72" y="40" font-size="4" fill="#A53224">$500</text>
+              </g>
+              <!-- PQL trigger banner -->
+              <rect x="14" y="110" width="252" height="56" rx="4" fill="#F6EDE6" stroke="#8B3A1F" stroke-width="1.5"/>
+              <text x="22" y="123" font-size="5.5" font-weight="700" fill="#8B3A1F" font-family="JetBrains Mono">▸ PQL TRIGGER · 已喂给销售</text>
+              <text x="22" y="135" font-size="6" fill="#1A1A1A" font-weight="600">SDR Annie 已接手 · 24 小时内联系</text>
+              <text x="22" y="145" font-size="5.5" fill="#3D3D3A">基于近 14 天用量,推荐 Growth $999 + 添加 短剧译制 Agent</text>
+              <text x="22" y="155" font-size="5.5" fill="#3D3D3A">预计可节省 35% (年付方案)</text>
+              <rect x="180" y="142" width="78" height="16" rx="3" fill="#0E5FFF"/>
+              <text x="219" y="153" font-size="6" font-weight="600" fill="#fff" text-anchor="middle">查看 Annie 留言</text>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-num"><span class="sn-dot">5</span>STEP 5 · PQL TRIGGER · SDR 接洽</div>
+            <h4>用量 ≥$500,自动触发 PQL,SDR Annie 接手</h4>
+            <span class="step-page">Console + 销售系统(非官网页面)</span>
+            <p>小张用了 14 天,月消耗到 $812,超过 PQL 阈值 $500。系统自动生成销售线索,SDR Annie 24 小时内联系。Console 显示 PQL Banner:"已喂给销售 · SDR Annie 已接手 · 推荐升级 Growth"。这是<strong>战略决断 1(Self-serve = 线索引擎)的转化收口</strong>——SMB 自然漏斗为 Enterprise lead。</p>
+            <p><strong>关键转化点</strong> · 不是"卡功能",而是"主动帮升级"。客户体验上是被尊重的,转化率高。</p>
+            <div class="step-tags"><span class="tag tag-warn">PQL TRIGGER</span><span class="tag tag-new">SDR 接洽</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ────────── JOURNEY B · 持牌金融 ────────── -->
+    <div class="journey j-B" id="j-b">
+      <div class="journey-head">
+        <span class="j-num">B</span>
+        <div class="j-title">
+          <h3>🅑 持牌金融评估 · SLOW · 销售跟进</h3>
+          <div class="j-meta"><strong>客户</strong> 资管 / 城商行 IT 负责人 · <strong>类型</strong> SLOW 评估 · <strong>转化路径</strong> 滚动深读 → 合规页 → 申请演示 → BD 跟进</div>
+        </div>
+      </div>
+      <div class="j-summary">
+        某中型资管 IT 总监李总在评估 AI 智能体平台。他不点对话框、也不会自助开通——他是<strong>评估型客户</strong>,需要先看清楚:这家公司是不是认真的、合规怎么处理、数据安全怎么保证、有没有同行案例。他的旅程是<strong>典型 SLOW 路径</strong>:在首页向下滚动深读所有营销内容,然后点 /platform/security 看合规细节,最后申请专属演示。
+      </div>
+      <div class="j-steps">
+
+        <!-- B.1 -->
+        <div class="j-step">
+          <div class="step-img">
+            <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="280" height="180" fill="#FAFAF7"/>
+              <!-- nav -->
+              <rect width="280" height="14" fill="#fff"/>
+              <text x="10" y="10" font-size="6" font-weight="700" fill="#181715">di-matrix.ai</text>
+              <text x="190" y="10" font-size="5" fill="#3D3D3A">中/EN · Sign in · Open Console</text>
+              <!-- Hero compact -->
+              <rect x="0" y="14" width="280" height="60" fill="#E9F0FF"/>
+              <text x="10" y="32" font-family="Manrope" font-size="10" font-weight="800" fill="#1A1A1A">Where global AI agents go to work.</text>
+              <text x="10" y="44" font-size="5" fill="#3D3D3A">为出海企业 / 持牌金融打造可上岗的数字员工</text>
+              <rect x="10" y="50" width="40" height="14" rx="3" fill="#0E5FFF"/>
+              <text x="30" y="59" font-size="5" fill="#fff" text-anchor="middle" font-weight="600">Open Console</text>
+              <rect x="54" y="50" width="40" height="14" rx="3" fill="#fff" stroke="#0E5FFF"/>
+              <text x="74" y="59" font-size="5" fill="#0E5FFF" text-anchor="middle" font-weight="600">申请演示</text>
+              <!-- scroll arrow -->
+              <text x="140" y="84" font-size="5" fill="#9C9CB0" font-family="JetBrains Mono" text-anchor="middle">↓ 向下滚动深读 ↓</text>
+              <!-- ROI band -->
+              <rect x="0" y="90" width="280" height="44" fill="#FAFAF7"/>
+              <text x="10" y="100" font-size="5" font-weight="600" fill="#0E5FFF" font-family="JetBrains Mono">// PROVEN OUTCOMES</text>
+              <text x="10" y="118" font-family="Manrope" font-size="14" font-weight="800" fill="#1A1A1A">-70%</text>
+              <text x="10" y="128" font-size="5" fill="#6B6B66">翻译成本</text>
+              <text x="76" y="118" font-family="Manrope" font-size="14" font-weight="800" fill="#1A1A1A">-80%</text>
+              <text x="76" y="128" font-size="5" fill="#6B6B66">译制成本</text>
+              <text x="142" y="118" font-family="Manrope" font-size="14" font-weight="800" fill="#1A1A1A">-60%</text>
+              <text x="142" y="128" font-size="5" fill="#6B6B66">告警降噪</text>
+              <text x="208" y="118" font-family="Manrope" font-size="14" font-weight="800" fill="#1A1A1A">30+</text>
+              <text x="208" y="128" font-size="5" fill="#6B6B66">出海客户</text>
+              <!-- Flagship cards row -->
+              <rect x="6" y="138" width="86" height="38" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <rect x="6" y="138" width="86" height="2" fill="#D97706"/>
+              <circle cx="14" cy="148" r="5" fill="#D97706"/>
+              <text x="14" y="150" font-size="5" fill="#fff" text-anchor="middle" font-weight="700">译</text>
+              <text x="22" y="150" font-size="5" font-weight="700" fill="#1A1A1A">电商图文翻译</text>
+              <text x="10" y="166" font-size="4.5" fill="#3D3D3A">-70% · 真实客户</text>
+              <rect x="96" y="138" width="86" height="38" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <rect x="96" y="138" width="86" height="2" fill="#C9A227"/>
+              <circle cx="104" cy="148" r="5" fill="#C9A227"/>
+              <text x="104" y="150" font-size="5" fill="#fff" text-anchor="middle" font-weight="700">剧</text>
+              <text x="112" y="150" font-size="5" font-weight="700" fill="#1A1A1A">短剧译制</text>
+              <text x="100" y="166" font-size="4.5" fill="#3D3D3A">-80% · 真实客户</text>
+              <rect x="186" y="138" width="86" height="38" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <rect x="186" y="138" width="86" height="2" fill="#5B2C82"/>
+              <circle cx="194" cy="148" r="5" fill="#5B2C82"/>
+              <text x="194" y="150" font-size="5" fill="#fff" text-anchor="middle" font-weight="700">运</text>
+              <text x="202" y="150" font-size="5" font-weight="700" fill="#1A1A1A">智能运维</text>
+              <text x="190" y="166" font-size="4.5" fill="#3D3D3A">-60% · 城商行</text>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-num"><span class="sn-dot">1</span>STEP 1 · SCROLL DEEP READ</div>
+            <h4>首页向下滚动深读,跳过对话框</h4>
+            <span class="step-page">M-01 · /</span>
+            <p>李总从同行推荐的链接进入首页,看到 Hero 的定位叙事。他<strong>不点命令栏</strong>(对话式入口对评估型客户太"轻"了)——直接向下滚动,看 ROI 数据带、三张旗舰 Agent 卡(每张都有真实客户 ROI)、客户案例。这正是 v4.0 Hero 设计的核心妥协:<strong>FAST 客户用对话,SLOW 客户用滚动,二者并行不冲突</strong>。</p>
+            <p><strong>关键转化点</strong> · 旗舰卡都标"REAL CUSTOMER OUTCOME"+ 具体数字,符合企业评估的"先信任再对话"逻辑。</p>
+            <div class="step-tags"><span class="tag tag-blue">SLOW 评估</span><span class="tag tag-on">SSR · 营销内容</span></div>
+          </div>
+        </div>
+
+        <!-- B.2 -->
+        <div class="j-step">
+          <div class="step-img">
+            <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="280" height="180" fill="#FAFAF7"/>
+              <rect width="280" height="14" fill="#fff"/>
+              <text x="140" y="10" font-size="6" font-weight="600" fill="#1A1A1A" text-anchor="middle">One Group. Two Markets. One Workforce.</text>
+              <!-- two tracks -->
+              <text x="140" y="32" font-family="Fraunces,serif" font-size="9" font-weight="600" fill="#1A1A1A" text-anchor="middle">一支团队,服务全球与境内两个市场。</text>
+              <text x="140" y="46" font-size="5.5" fill="#3D3D3A" text-anchor="middle">小迪按你所在市场自动路由合规通道</text>
+              <!-- HK card -->
+              <rect x="10" y="60" width="125" height="76" rx="4" fill="#fff" stroke="#DCD7C8"/>
+              <rect x="10" y="60" width="3" height="76" fill="#1A6B3C"/>
+              <text x="18" y="74" font-size="6" font-weight="700" fill="#1A1A1A">🇭🇰 di-matrix.ai · HK 主体</text>
+              <text x="18" y="86" font-size="5" fill="#6B6B66">全球大模型 · PDPO · GDPR</text>
+              <text x="18" y="98" font-size="5" fill="#6B6B66">GPT · Claude · Gemini</text>
+              <text x="18" y="110" font-size="5" fill="#6B6B66">USD / HKD 计价</text>
+              <text x="18" y="122" font-size="5" fill="#3D3D3A">出海企业 / 持牌金融</text>
+              <text x="18" y="132" font-size="4.5" fill="#1A6B3C" font-weight="600">→ SFC 合规通道(评估中)</text>
+              <!-- Shanghai card -->
+              <rect x="145" y="60" width="125" height="76" rx="4" fill="#fff" stroke="#DCD7C8"/>
+              <rect x="145" y="60" width="3" height="76" fill="#8B3A1F"/>
+              <text x="153" y="74" font-size="6" font-weight="700" fill="#1A1A1A">🇨🇳 di-matrix.com · 沪主体</text>
+              <text x="153" y="86" font-size="5" fill="#6B6B66">已备案大模型 · 算法备案</text>
+              <text x="153" y="98" font-size="5" fill="#6B6B66">豆包 · 通义 · 文心</text>
+              <text x="153" y="110" font-size="5" fill="#6B6B66">¥ 专票</text>
+              <text x="153" y="122" font-size="5" fill="#3D3D3A">境内企业 · 央国企</text>
+              <text x="153" y="132" font-size="4.5" fill="#8B3A1F" font-weight="600">→ 沪 ICP 备 · 算法备案</text>
+              <!-- security CTA -->
+              <rect x="60" y="148" width="160" height="22" rx="4" fill="#1F1B16"/>
+              <text x="140" y="161" font-size="6.5" font-weight="600" fill="#F0EBE0" text-anchor="middle">查看完整安全合规细节 →</text>
+              <rect x="80" y="170" width="120" height="8" rx="2" fill="#F6EDE6"/>
+              <text x="140" y="176" font-size="4.5" font-weight="600" fill="#8B3A1F" text-anchor="middle">/platform/security</text>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-num"><span class="sn-dot">2</span>STEP 2 · COMPLIANCE NARRATIVE</div>
+            <h4>看双轨合规带:HK + 沪</h4>
+            <span class="step-page">M-01 · / 中的双轨合规模块</span>
+            <p>滚到 "One Group. Two Markets. One Workforce." 这段——对持牌金融客户至关重要。李总看到 di-matrix 有<strong>双轨合规通道</strong>:di-matrix.ai 香港接全球大模型(PDPO / GDPR),通过姊妹站 di-matrix.com 接已备案大模型(¥ 专票 / 算法备案)。这正是中港金融客户最关心的合规架构。<em style="color:var(--ink-mute);font-size:12px">注 · v4.0 设计中"沪主体"在 v1.3 集团战略下角色升级为"鼎茂科技集团总站",承载更完整的三条产线叙事。</em></p>
+            <p><strong>关键转化点</strong> · 不少 AI 平台只讲技术,不讲合规——di-matrix 把合规叙事放在 Hero 之后第三屏,主动建立信任。</p>
+            <div class="step-tags"><span class="tag tag-blue">SLOW 信任建立</span><span class="tag tag-on">双轨合规叙事</span></div>
+          </div>
+        </div>
+
+        <!-- B.3 -->
+        <div class="j-step">
+          <div class="step-img">
+            <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="280" height="180" fill="#FAFAF7"/>
+              <rect width="280" height="14" fill="#fff"/>
+              <text x="10" y="10" font-size="6" font-weight="700" fill="#181715">di-matrix.ai / platform / security</text>
+              <!-- title -->
+              <text x="10" y="28" font-family="Fraunces,serif" font-size="11" font-weight="600" fill="#1A1A1A">投行级数据安全与合规架构</text>
+              <text x="10" y="40" font-size="5.5" fill="#3D3D3A">对持牌金融机构 · 资管 · 城商行</text>
+              <!-- Data flow diagram -->
+              <rect x="10" y="50" width="260" height="58" rx="4" fill="#fff" stroke="#DCD7C8"/>
+              <text x="18" y="62" font-size="5" font-weight="600" fill="#0E5FFF" font-family="JetBrains Mono">// DATA FLOW</text>
+              <rect x="18" y="68" width="40" height="22" rx="3" fill="#E5EFFF"/>
+              <text x="38" y="78" font-size="5" fill="#0A3B99" text-anchor="middle">客户数据</text>
+              <text x="38" y="86" font-size="4" fill="#0A3B99" text-anchor="middle">仅本地驻留</text>
+              <text x="62" y="82" font-size="8" fill="#7A746A">→</text>
+              <rect x="70" y="68" width="40" height="22" rx="3" fill="#E6F4EC"/>
+              <text x="90" y="78" font-size="5" fill="#1A6B3C" text-anchor="middle">di-matrix</text>
+              <text x="90" y="86" font-size="4" fill="#1A6B3C" text-anchor="middle">脱敏 + 路由</text>
+              <text x="114" y="82" font-size="8" fill="#7A746A">→</text>
+              <rect x="122" y="68" width="42" height="22" rx="3" fill="#F4F1EA"/>
+              <text x="143" y="78" font-size="5" fill="#3D3D3A" text-anchor="middle">大模型</text>
+              <text x="143" y="86" font-size="4" fill="#3D3D3A" text-anchor="middle">无明文存储</text>
+              <text x="168" y="82" font-size="8" fill="#7A746A">→</text>
+              <rect x="176" y="68" width="42" height="22" rx="3" fill="#FCF5D9"/>
+              <text x="197" y="78" font-size="5" fill="#5d4a13" text-anchor="middle">脱敏返回</text>
+              <text x="197" y="86" font-size="4" fill="#5d4a13" text-anchor="middle">审计可追溯</text>
+              <text x="22" y="100" font-size="4.5" fill="#9C9CA0">数据流向全程可审计 · 默认不参与训练 · DPA 签署</text>
+              <!-- compliance grid -->
+              <rect x="10" y="114" width="86" height="32" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="14" y="124" font-size="5" font-weight="700" fill="#1A6B3C">✓ PDPO · GDPR</text>
+              <text x="14" y="134" font-size="4.5" fill="#3D3D3A">数据保护合规</text>
+              <text x="14" y="142" font-size="4.5" fill="#3D3D3A">DPA 模板可下载</text>
+              <rect x="100" y="114" width="86" height="32" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="104" y="124" font-size="5" font-weight="700" fill="#0A3B99">✓ SOC 2 路线图</text>
+              <text x="104" y="134" font-size="4.5" fill="#3D3D3A">Type II Q4 取证</text>
+              <text x="104" y="142" font-size="4.5" fill="#3D3D3A">Vanta 协同</text>
+              <rect x="190" y="114" width="80" height="32" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="194" y="124" font-size="5" font-weight="700" fill="#8B3A1F">✓ 算法备案</text>
+              <text x="194" y="134" font-size="4.5" fill="#3D3D3A">沪主体已备</text>
+              <text x="194" y="142" font-size="4.5" fill="#3D3D3A">境内合规上线</text>
+              <!-- CTA -->
+              <rect x="60" y="156" width="160" height="20" rx="4" fill="#8B3A1F"/>
+              <text x="140" y="170" font-size="7" font-weight="700" fill="#fff" text-anchor="middle">申请专属合规演示 →</text>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-num"><span class="sn-dot">3</span>STEP 3 · DEEP DIVE</div>
+            <h4>看 /platform/security 完整合规细节</h4>
+            <span class="step-page">M-13 · /platform/security</span>
+            <p>李总点 "查看完整安全合规细节 →" 落到合规深度页。这里有完整的数据流图(客户数据 → di-matrix 脱敏路由 → 大模型 → 脱敏返回 · 全程审计)、PDPO/GDPR/SOC 2 路线图、DPA 模板下载、算法备案号。这是 SLOW 客户做合规评估必看的页面。</p>
+            <p><strong>关键转化点</strong> · "申请专属合规演示" 而不是"申请演示"——细分文案让金融客户感觉被认真对待。</p>
+            <div class="step-tags"><span class="tag tag-blue">SLOW 深度评估</span><span class="tag tag-on">SSR · 合规细节</span></div>
+          </div>
+        </div>
+
+        <!-- B.4 -->
+        <div class="j-step">
+          <div class="step-img">
+            <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="280" height="180" fill="#FAFAF7"/>
+              <text x="140" y="20" font-family="Fraunces,serif" font-size="10" font-weight="600" fill="#1A1A1A" text-anchor="middle">申请专属演示</text>
+              <text x="140" y="32" font-size="5" fill="#6B6B66" text-anchor="middle">告诉我们你的场景,2 个工作日内安排</text>
+              <!-- form fields -->
+              <rect x="20" y="42" width="240" height="14" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="26" y="51" font-size="5" fill="#9C9CA0">公司名称 · 李 XX 资产管理有限公司</text>
+              <rect x="20" y="60" width="240" height="14" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="26" y="69" font-size="5" fill="#9C9CA0">职位 · CIO</text>
+              <rect x="20" y="78" width="240" height="14" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="26" y="87" font-size="5" fill="#9C9CA0">联系邮箱 / 电话</text>
+              <rect x="20" y="96" width="240" height="40" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="26" y="105" font-size="5" fill="#9C9CA0">具体场景描述</text>
+              <text x="26" y="115" font-size="4.5" fill="#3D3D3A">投研 Agent + 合规 Agent 评估,持牌</text>
+              <text x="26" y="123" font-size="4.5" fill="#3D3D3A">资管场景,关心数据驻留与审计</text>
+              <!-- consents -->
+              <rect x="20" y="142" width="6" height="6" fill="#0E5FFF"/>
+              <text x="30" y="148" font-size="4.5" fill="#3D3D3A">我已阅读隐私政策</text>
+              <rect x="20" y="150" width="6" height="6" fill="#fff" stroke="#DCD7C8"/>
+              <text x="30" y="156" font-size="4.5" fill="#3D3D3A">订阅 di-matrix 月度行业报告</text>
+              <!-- submit -->
+              <rect x="20" y="162" width="240" height="14" rx="3" fill="#8B3A1F"/>
+              <text x="140" y="171" font-size="6" font-weight="700" fill="#fff" text-anchor="middle">提交申请 →</text>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-num"><span class="sn-dot">4</span>STEP 4 · DEMO REQUEST</div>
+            <h4>填申请表 · BD 跟进</h4>
+            <span class="step-page">M-12 · /contact 或 /demo</span>
+            <p>李总点"申请专属合规演示",填写表单(公司 / 职位 / 场景)。提交后系统按客户画像把线索路由给 Enterprise BD 团队。BD 在 24 小时内联系,根据"持牌资管 + 投研 + 合规"场景,安排技术 + 合规双方负责人参与的定制演示。</p>
+            <p><strong>关键转化点</strong> · SLOW 客户成交周期通常 3-6 个月,签 Enterprise 合同(年付 30-100 万 USD 量级)。</p>
+            <div class="step-tags"><span class="tag tag-warn">BD 跟进</span><span class="tag tag-new">Enterprise 合同</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ────────── JOURNEY C · 短剧出海 ────────── -->
+    <div class="journey j-C" id="j-c">
+      <div class="journey-head">
+        <span class="j-num">C</span>
+        <div class="j-title">
+          <h3>🅒 短剧出海发行 · 混合 · 编排任务</h3>
+          <div class="j-meta"><strong>客户</strong> 短剧出海发行 / 内容工作室 · <strong>类型</strong> FAST → SLOW 混合 · <strong>转化路径</strong> 编排两个 Agent · 申请专属方案</div>
+        </div>
+      </div>
+      <div class="j-summary">
+        某短剧出海发行公司的内容总监 Eva,要同时把一部新剧译成 5 种语言、并把对应的推广商品页本地化。这是<strong>典型复合任务</strong>——单 Agent 解决不了,正是 di-matrix.ai 多智能体编排能力的最强 demo 场景。Eva 通过命令栏对话,亲眼看到小迪把"短剧译制 Agent + 电商图文翻译 Agent"串联起来工作。
+      </div>
+      <div class="j-steps">
+
+        <!-- C.1 -->
+        <div class="j-step">
+          <div class="step-img">
+            <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="280" height="180" fill="#FAF8F3"/>
+              <rect width="60" height="180" fill="#1F1B16"/>
+              <rect x="6" y="10" width="48" height="10" rx="2" fill="none" stroke="#8B3A1F"/>
+              <text x="30" y="17" font-size="5" fill="#D9A876" text-anchor="middle">+ 新对话</text>
+              <rect x="60" y="0" width="220" height="14" fill="#fff"/>
+              <circle cx="72" cy="7" r="4" fill="#8B3A1F"/>
+              <text x="72" y="9" font-size="5" fill="#fff" text-anchor="middle" font-weight="700">迪</text>
+              <text x="80" y="10" font-size="5.5" fill="#1A1A1A" font-weight="700">小迪 · Dee · 接待 + 编排</text>
+              <!-- user message -->
+              <rect x="120" y="24" width="146" height="40" rx="6" fill="#1A1A1A"/>
+              <text x="193" y="34" font-size="5" fill="#fff" text-anchor="middle">我做短剧出海,既要把剧译成多语,</text>
+              <text x="193" y="42" font-size="5" fill="#fff" text-anchor="middle">又要把推广商品页本地化,</text>
+              <text x="193" y="50" font-size="5" fill="#fff" text-anchor="middle">你们能一起做吗?</text>
+              <!-- dee replies -->
+              <circle cx="68" cy="76" r="5" fill="#8B3A1F"/>
+              <rect x="76" y="68" width="180" height="22" rx="6" fill="#fff" stroke="#ECE7DC"/>
+              <text x="82" y="76" font-size="5" fill="#3D3D3A">能,这是个组合任务,我来编排</text>
+              <text x="82" y="84" font-size="5" fill="#3D3D3A">两位同事串联工作:</text>
+              <!-- orchestration card -->
+              <rect x="76" y="96" width="194" height="58" rx="4" fill="#F8F4FF" stroke="#9D89E2"/>
+              <text x="82" y="106" font-size="5" font-weight="600" fill="#5B2C82" font-family="JetBrains Mono">ORCHESTRATION PIPELINE</text>
+              <rect x="82" y="112" width="80" height="36" rx="3" fill="#fff" stroke="#C9A227"/>
+              <rect x="82" y="112" width="80" height="2" fill="#C9A227"/>
+              <circle cx="92" cy="124" r="4" fill="#C9A227"/>
+              <text x="92" y="126" font-size="4" fill="#fff" text-anchor="middle" font-weight="700">剧</text>
+              <text x="100" y="120" font-size="4" fill="#6B6B66">STEP 1 · MEDIA</text>
+              <text x="100" y="128" font-size="5" font-weight="700" fill="#1A1A1A">短剧译制 Agent</text>
+              <text x="86" y="142" font-size="4" fill="#3D3D3A">多语字幕 + 配音</text>
+              <text x="166" y="132" font-size="10" fill="#5B2C82">→</text>
+              <rect x="180" y="112" width="80" height="36" rx="3" fill="#fff" stroke="#D97706"/>
+              <rect x="180" y="112" width="80" height="2" fill="#D97706"/>
+              <circle cx="190" cy="124" r="4" fill="#D97706"/>
+              <text x="190" y="126" font-size="4" fill="#fff" text-anchor="middle" font-weight="700">译</text>
+              <text x="198" y="120" font-size="4" fill="#6B6B66">STEP 2 · L10N</text>
+              <text x="198" y="128" font-size="5" font-weight="700" fill="#1A1A1A">电商图文翻译</text>
+              <text x="184" y="142" font-size="4" fill="#3D3D3A">商品页本地化</text>
+              <!-- chips -->
+              <rect x="76" y="160" width="56" height="12" rx="3" fill="#E6F4EC" stroke="#1A6B3C"/>
+              <text x="104" y="168" font-size="4.5" font-weight="600" fill="#1A6B3C" text-anchor="middle">→ 看完整工作流</text>
+              <rect x="136" y="160" width="80" height="12" rx="3" fill="#E5EFFF" stroke="#0E5FFF"/>
+              <text x="176" y="168" font-size="4.5" font-weight="600" fill="#0A3B99" text-anchor="middle">→ /solutions</text>
+              <rect x="220" y="160" width="50" height="12" rx="3" fill="#F4F1EA" stroke="#DCD7C8"/>
+              <text x="245" y="168" font-size="4.5" fill="#4A4640" text-anchor="middle">→ 申请方案</text>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-num"><span class="sn-dot">1</span>STEP 1 · COMPOUND CONVERSATION</div>
+            <h4>命令栏对话:小迪编排两个 Agent</h4>
+            <span class="step-page">M-15 · /chat 或 浮层模式</span>
+            <p>Eva 在命令栏问"短剧出海复合任务",小迪马上识别这是<strong>架构蓝图 §4 的 Turn 3:复合意图 → 编排</strong>。在对话里出一张紫色"ORCHESTRATION PIPELINE"卡片,横向可视化两个 Agent 串联:<strong>短剧译制 Agent</strong>(STEP 1 · 多语字幕 + 配音)→ <strong>电商图文翻译 Agent</strong>(STEP 2 · 商品页本地化)。</p>
+            <p><strong>关键转化点</strong> · 客户在购买前就亲眼看到"多智能体编排"是真的能编排——这胜过任何卖点文案。</p>
+            <div class="step-tags"><span class="tag tag-purple">编排可视化</span><span class="tag tag-on">最强 demo</span></div>
+          </div>
+        </div>
+
+        <!-- C.2 -->
+        <div class="j-step">
+          <div class="step-img">
+            <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="280" height="180" fill="#FAFAF7"/>
+              <rect width="280" height="14" fill="#fff"/>
+              <text x="10" y="10" font-size="6" font-weight="700" fill="#181715">/solutions/cross-border-media · 短剧出海方案</text>
+              <text x="10" y="30" font-family="Fraunces,serif" font-size="10" font-weight="600" fill="#1A1A1A">短剧出海全链路解决方案</text>
+              <text x="10" y="42" font-size="5" fill="#3D3D3A">从原片译制到本地化发行,一套数字员工编排完成</text>
+              <!-- workflow visual -->
+              <rect x="10" y="50" width="260" height="78" rx="4" fill="#F8F4FF" stroke="#9D89E2"/>
+              <text x="20" y="62" font-size="5" font-weight="600" fill="#5B2C82" font-family="JetBrains Mono">// END-TO-END WORKFLOW · 编排流水线</text>
+              <g transform="translate(20, 70)">
+                <rect width="46" height="44" rx="3" fill="#fff" stroke="#C9A227"/>
+                <rect width="46" height="2" fill="#C9A227"/>
+                <circle cx="10" cy="14" r="5" fill="#C9A227"/>
+                <text x="10" y="16" font-size="5" fill="#fff" text-anchor="middle" font-weight="700">剧</text>
+                <text x="18" y="14" font-size="4" fill="#6B6B66">短剧译制</text>
+                <text x="3" y="28" font-size="4" fill="#3D3D3A">5 种语言</text>
+                <text x="3" y="36" font-size="4" fill="#3D3D3A">字幕 + 配音</text>
+                <text x="50" y="22" font-size="10" fill="#5B2C82">→</text>
+              </g>
+              <g transform="translate(74, 70)">
+                <rect width="46" height="44" rx="3" fill="#fff" stroke="#D97706"/>
+                <rect width="46" height="2" fill="#D97706"/>
+                <circle cx="10" cy="14" r="5" fill="#D97706"/>
+                <text x="10" y="16" font-size="5" fill="#fff" text-anchor="middle" font-weight="700">译</text>
+                <text x="18" y="14" font-size="4" fill="#6B6B66">电商翻译</text>
+                <text x="3" y="28" font-size="4" fill="#3D3D3A">商品页</text>
+                <text x="3" y="36" font-size="4" fill="#3D3D3A">本地化</text>
+                <text x="50" y="22" font-size="10" fill="#7AA3FF">→</text>
+              </g>
+              <g transform="translate(128, 70)" opacity="0.6">
+                <rect width="46" height="44" rx="3" fill="#fff" stroke="#1A6B3C" stroke-dasharray="2 2"/>
+                <rect width="46" height="2" fill="#1A6B3C"/>
+                <circle cx="10" cy="14" r="5" fill="#1A6B3C"/>
+                <text x="10" y="16" font-size="5" fill="#fff" text-anchor="middle" font-weight="700">客</text>
+                <text x="18" y="14" font-size="4" fill="#6B6B66">客服(SOON)</text>
+                <text x="3" y="28" font-size="4" fill="#3D3D3A">本地客服</text>
+                <text x="3" y="36" font-size="4" fill="#3D3D3A">Q3 上岗</text>
+                <text x="50" y="22" font-size="10" fill="#9C9CB0">→</text>
+              </g>
+              <g transform="translate(182, 70)">
+                <rect width="76" height="44" rx="3" fill="#fff" stroke="#0E5FFF"/>
+                <rect width="76" height="2" fill="#0E5FFF"/>
+                <text x="38" y="22" font-size="5" font-weight="700" fill="#0E5FFF" text-anchor="middle">最终交付</text>
+                <text x="38" y="32" font-size="4" fill="#3D3D3A" text-anchor="middle">译制好的剧 +</text>
+                <text x="38" y="40" font-size="4" fill="#3D3D3A" text-anchor="middle">推广素材包</text>
+              </g>
+              <!-- ROI box -->
+              <rect x="10" y="136" width="170" height="34" rx="3" fill="#FCF5D9" stroke="#D9B441"/>
+              <text x="16" y="146" font-size="4.5" font-weight="600" fill="#5d4a13" font-family="JetBrains Mono">EXPECTED OUTCOME</text>
+              <text x="16" y="158" font-family="Manrope" font-size="8" font-weight="700" fill="#1A1A1A">译制 -80% · 上架 5×</text>
+              <text x="16" y="166" font-size="4.5" fill="#3D3D3A">某出海发行验证 · 端到端</text>
+              <rect x="186" y="146" width="84" height="20" rx="3" fill="#0E5FFF"/>
+              <text x="228" y="158" font-size="6.5" font-weight="700" fill="#fff" text-anchor="middle">申请专属方案 →</text>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-num"><span class="sn-dot">2</span>STEP 2 · SOLUTION PAGE</div>
+            <h4>看 /solutions/cross-border-media 完整工作流</h4>
+            <span class="step-page">M-10 · /solutions/cross-border-media</span>
+            <p>小迪给的 route chip 引导 Eva 到方案页,这里有完整端到端的工作流图:短剧译制 → 电商图文翻译 → 客服(即将上岗)→ 最终交付包。每个 Agent 的角色清晰,即将上岗的 Agent 标 SOON 不夸大。</p>
+            <p><strong>关键转化点</strong> · 方案页是 SSR 的,Google / AI 搜索可索引——"短剧出海 + 多语 + AI"这类长尾搜索词能命中。</p>
+            <div class="step-tags"><span class="tag tag-on">混合旅程</span><span class="tag tag-blue">SSR · 方案页</span></div>
+          </div>
+        </div>
+
+        <!-- C.3 -->
+        <div class="j-step">
+          <div class="step-img">
+            <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="280" height="180" fill="#FAFAF7"/>
+              <text x="140" y="20" font-family="Fraunces,serif" font-size="10" font-weight="600" fill="#1A1A1A" text-anchor="middle">申请短剧出海专属方案</text>
+              <!-- form -->
+              <rect x="20" y="32" width="240" height="14" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="26" y="41" font-size="5" fill="#9C9CA0">公司 · XXX 短剧文化传媒</text>
+              <rect x="20" y="50" width="115" height="14" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="26" y="59" font-size="5" fill="#9C9CA0">月产剧数量 · 8 部</text>
+              <rect x="145" y="50" width="115" height="14" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="151" y="59" font-size="5" fill="#9C9CA0">目标市场 · 美/英/印尼</text>
+              <!-- target languages chips -->
+              <text x="20" y="76" font-size="5" font-weight="600" fill="#3D3D3A">目标语言</text>
+              <rect x="20" y="80" width="30" height="14" rx="7" fill="#E5EFFF" stroke="#0E5FFF"/>
+              <text x="35" y="89" font-size="5" fill="#0A3B99" text-anchor="middle">英语</text>
+              <rect x="54" y="80" width="36" height="14" rx="7" fill="#E5EFFF" stroke="#0E5FFF"/>
+              <text x="72" y="89" font-size="5" fill="#0A3B99" text-anchor="middle">西班牙</text>
+              <rect x="94" y="80" width="36" height="14" rx="7" fill="#E5EFFF" stroke="#0E5FFF"/>
+              <text x="112" y="89" font-size="5" fill="#0A3B99" text-anchor="middle">印尼</text>
+              <rect x="134" y="80" width="30" height="14" rx="7" fill="#F4F1EA" stroke="#DCD7C8"/>
+              <text x="149" y="89" font-size="5" fill="#4A4640" text-anchor="middle">+ 添加</text>
+              <!-- scenario textarea -->
+              <rect x="20" y="102" width="240" height="40" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="26" y="111" font-size="5" fill="#9C9CA0">业务场景描述</text>
+              <text x="26" y="121" font-size="4.5" fill="#3D3D3A">每月 8 部短剧需要译制多语 + 商品本地化</text>
+              <text x="26" y="129" font-size="4.5" fill="#3D3D3A">配套上架 TikTok / YouTube · 急需自动化</text>
+              <!-- submit -->
+              <rect x="60" y="150" width="160" height="22" rx="4" fill="#C9A227"/>
+              <text x="140" y="164" font-size="7" font-weight="700" fill="#fff" text-anchor="middle">申请短剧出海方案 →</text>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-num"><span class="sn-dot">3</span>STEP 3 · TAILORED REQUEST</div>
+            <h4>填短剧场景专属表单 · 行业 BD 跟进</h4>
+            <span class="step-page">M-12 · /contact/media</span>
+            <p>Eva 点 "申请专属方案",落到为短剧出海客户定制的表单——比通用申请表多了"月产剧数量"、"目标市场"、"目标语言" 等场景化字段。提交后线索路由给媒体行业 BD 团队。</p>
+            <p><strong>关键转化点</strong> · <strong>场景化表单</strong>比通用表单转化率高很多——客户感到"这家公司懂我的业务"。</p>
+            <div class="step-tags"><span class="tag tag-warn">行业 BD</span><span class="tag tag-on">场景化表单</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ────────── JOURNEY D · IT 运维 ────────── -->
+    <div class="journey j-D" id="j-d">
+      <div class="journey-head">
+        <span class="j-num">D</span>
+        <div class="j-title">
+          <h3>🅓 IT 运维评估 · SLOW · POC</h3>
+          <div class="j-meta"><strong>客户</strong> 城商行 / 中型企业 IT 总监 · <strong>类型</strong> SLOW 评估 · <strong>转化路径</strong> Agent 详情 → 技术架构 → 案例 → POC → Enterprise</div>
+        </div>
+      </div>
+      <div class="j-summary">
+        某城商行信息中心王主任,要评估能解决"告警风暴"问题的 AI 运维平台。运维评估比一般 SaaS 评估更慎重——要看技术架构、要看同行案例、要做 POC。王主任走的是<strong>典型 IT 运维 SLOW 旅程</strong>:从 /agents/aiops 看智能运维 Agent,跳到 /platform 看技术架构,看 /customers 案例(尤其同业城商行),最终申请 POC。
+      </div>
+      <div class="j-steps">
+
+        <!-- D.1 -->
+        <div class="j-step">
+          <div class="step-img">
+            <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="280" height="180" fill="#FAFAF7"/>
+              <rect width="280" height="14" fill="#fff"/>
+              <text x="10" y="10" font-size="6" font-weight="700" fill="#181715">/agents/aiops · 智能运维 Agent</text>
+              <circle cx="22" cy="38" r="12" fill="#5B2C82"/>
+              <text x="22" y="44" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">运</text>
+              <text x="40" y="32" font-size="5" font-weight="500" fill="#6B6B66">AIOPS · IT 运维 · LIVE</text>
+              <text x="40" y="42" font-family="Manrope" font-size="11" font-weight="700" fill="#1A1A1A">智能运维 Agent</text>
+              <text x="40" y="52" font-size="5" fill="#3D3D3A">7×24 监控 + 海量日志根因诊断 + 告警降噪</text>
+              <!-- ROI box -->
+              <rect x="10" y="60" width="260" height="32" rx="3" fill="#F0EAF6" stroke="#B49AD0"/>
+              <text x="16" y="70" font-size="4.5" font-weight="600" fill="#3F1D5C" font-family="JetBrains Mono">REAL CUSTOMER OUTCOME · 某城商行信息中心</text>
+              <text x="16" y="82" font-family="Manrope" font-size="9" font-weight="700" fill="#1A1A1A">告警降噪 -60%</text>
+              <text x="90" y="82" font-family="Manrope" font-size="9" font-weight="700" fill="#1A1A1A">MTTR -45%</text>
+              <text x="160" y="82" font-family="Manrope" font-size="9" font-weight="700" fill="#1A1A1A">值班 -30%</text>
+              <text x="16" y="90" font-size="4.5" fill="#3D3D3A">6 周完成 POC + 上线 · 已运行 8 个月</text>
+              <!-- diagram -->
+              <text x="10" y="106" font-size="5" font-weight="600" fill="#5B2C82" font-family="JetBrains Mono">// 工作原理</text>
+              <rect x="10" y="112" width="55" height="20" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="38" y="121" font-size="4.5" fill="#3D3D3A" text-anchor="middle">海量日志/告警</text>
+              <text x="38" y="129" font-size="4" fill="#9C9CB0" text-anchor="middle">百万条/日</text>
+              <text x="68" y="124" font-size="8" fill="#5B2C82">→</text>
+              <rect x="76" y="112" width="55" height="20" rx="3" fill="#F0EAF6"/>
+              <text x="103" y="121" font-size="4.5" fill="#3F1D5C" text-anchor="middle">智能聚类</text>
+              <text x="103" y="129" font-size="4" fill="#9C9CB0" text-anchor="middle">同因合并</text>
+              <text x="134" y="124" font-size="8" fill="#5B2C82">→</text>
+              <rect x="142" y="112" width="55" height="20" rx="3" fill="#F0EAF6"/>
+              <text x="169" y="121" font-size="4.5" fill="#3F1D5C" text-anchor="middle">根因诊断</text>
+              <text x="169" y="129" font-size="4" fill="#9C9CB0" text-anchor="middle">关联分析</text>
+              <text x="200" y="124" font-size="8" fill="#5B2C82">→</text>
+              <rect x="208" y="112" width="62" height="20" rx="3" fill="#fff" stroke="#5B2C82"/>
+              <text x="239" y="121" font-size="4.5" fill="#5B2C82" text-anchor="middle" font-weight="600">告警 + 工单</text>
+              <text x="239" y="129" font-size="4" fill="#9C9CB0" text-anchor="middle">仅留有效</text>
+              <!-- CTAs -->
+              <rect x="10" y="142" width="80" height="14" rx="3" fill="#0E5FFF"/>
+              <text x="50" y="151" font-size="6" font-weight="700" fill="#fff" text-anchor="middle">Try Sandbox →</text>
+              <rect x="96" y="142" width="80" height="14" rx="3" fill="#fff" stroke="#0E5FFF"/>
+              <text x="136" y="151" font-size="6" font-weight="700" fill="#0E5FFF" text-anchor="middle">查看技术架构 →</text>
+              <rect x="182" y="142" width="80" height="14" rx="3" fill="#fff" stroke="#5B2C82"/>
+              <text x="222" y="151" font-size="6" font-weight="700" fill="#5B2C82" text-anchor="middle">申请 POC →</text>
+              <text x="10" y="170" font-size="4.5" fill="#9C9CA0">同行案例 · 客户证言 · API 文档(滚动)</text>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-num"><span class="sn-dot">1</span>STEP 1 · AGENT DETAIL</div>
+            <h4>看智能运维 Agent 详情页</h4>
+            <span class="step-page">M-05 · /agents/aiops</span>
+            <p>王主任从同业经验了解到 di-matrix 有运维 Agent,直接进 /agents/aiops。看到完整的工作原理图(海量日志 → 智能聚类 → 根因诊断 → 告警+工单)、城商行真实 ROI(-60% / MTTR -45% / 值班 -30%)、6 周 POC 上线案例。三个 CTA:Try Sandbox(快速试)、查看技术架构(评估必看)、<strong>申请 POC</strong>(SLOW 客户的入口)。</p>
+            <p><strong>关键转化点</strong> · "申请 POC"而不是"申请演示"——IT 客户更想验证而不是看 PPT。</p>
+            <div class="step-tags"><span class="tag tag-blue">SLOW 评估</span><span class="tag tag-on">POC 入口</span></div>
+          </div>
+        </div>
+
+        <!-- D.2 -->
+        <div class="j-step">
+          <div class="step-img">
+            <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="280" height="180" fill="#FAFAF7"/>
+              <text x="10" y="14" font-size="6" font-weight="700" fill="#181715">/platform · 技术架构</text>
+              <text x="10" y="28" font-family="Fraunces,serif" font-size="9" font-weight="600" fill="#1A1A1A">Agent + Gateway 双层架构</text>
+              <!-- architecture diagram -->
+              <rect x="10" y="36" width="260" height="100" rx="4" fill="#fff" stroke="#DCD7C8"/>
+              <!-- L4: customer -->
+              <rect x="80" y="40" width="120" height="14" rx="3" fill="#E5EFFF" stroke="#0E5FFF"/>
+              <text x="140" y="50" font-size="5" font-weight="600" fill="#0A3B99" text-anchor="middle">客户应用 / Console</text>
+              <line x1="140" y1="54" x2="140" y2="58" stroke="#7A746A"/>
+              <!-- L3: Agents -->
+              <rect x="18" y="60" width="58" height="20" rx="3" fill="#fff" stroke="#D97706"/>
+              <circle cx="24" cy="70" r="3" fill="#D97706"/>
+              <text x="46" y="68" font-size="4" font-weight="700" fill="#1A1A1A" text-anchor="middle">译</text>
+              <text x="46" y="76" font-size="3.5" fill="#6B6B66" text-anchor="middle">电商图文翻译</text>
+              <rect x="84" y="60" width="58" height="20" rx="3" fill="#fff" stroke="#C9A227"/>
+              <circle cx="90" cy="70" r="3" fill="#C9A227"/>
+              <text x="112" y="68" font-size="4" font-weight="700" fill="#1A1A1A" text-anchor="middle">剧</text>
+              <text x="112" y="76" font-size="3.5" fill="#6B6B66" text-anchor="middle">短剧译制</text>
+              <rect x="150" y="60" width="58" height="20" rx="3" fill="#fff" stroke="#5B2C82" stroke-width="1.5"/>
+              <circle cx="156" cy="70" r="3" fill="#5B2C82"/>
+              <text x="178" y="68" font-size="4" font-weight="700" fill="#1A1A1A" text-anchor="middle">运</text>
+              <text x="178" y="76" font-size="3.5" fill="#6B6B66" text-anchor="middle">智能运维</text>
+              <rect x="216" y="60" width="50" height="20" rx="3" fill="#fff" stroke="#DCD7C8" stroke-dasharray="2 2"/>
+              <text x="241" y="72" font-size="4" fill="#9C9CB0" text-anchor="middle">即将上岗</text>
+              <line x1="140" y1="82" x2="140" y2="86" stroke="#7A746A"/>
+              <!-- L2: DM-Link Gateway -->
+              <rect x="40" y="88" width="200" height="20" rx="3" fill="#1F1B16"/>
+              <text x="140" y="98" font-size="5" font-weight="700" fill="#D9A876" text-anchor="middle">DM-Link · AI Gateway</text>
+              <text x="140" y="106" font-size="4" fill="#A89A85" text-anchor="middle">路由 · 计费 · 合规 · 多模型供应</text>
+              <line x1="140" y1="110" x2="140" y2="114" stroke="#7A746A"/>
+              <!-- L1: models -->
+              <rect x="18" y="116" width="55" height="14" rx="3" fill="#E6F4EC"/>
+              <text x="45" y="125" font-size="4.5" fill="#1A6B3C" text-anchor="middle">HK · GPT/Claude</text>
+              <rect x="76" y="116" width="55" height="14" rx="3" fill="#E6F4EC"/>
+              <text x="103" y="125" font-size="4.5" fill="#1A6B3C" text-anchor="middle">HK · Gemini</text>
+              <rect x="134" y="116" width="55" height="14" rx="3" fill="#F6EDE6"/>
+              <text x="161" y="125" font-size="4.5" fill="#8B3A1F" text-anchor="middle">沪 · 豆包/通义</text>
+              <rect x="192" y="116" width="55" height="14" rx="3" fill="#F6EDE6"/>
+              <text x="219" y="125" font-size="4.5" fill="#8B3A1F" text-anchor="middle">沪 · 文心(备案)</text>
+              <!-- key takeaways -->
+              <rect x="10" y="142" width="125" height="32" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="16" y="152" font-size="4.5" font-weight="700" fill="#0E5FFF">✓ 自托管选项</text>
+              <text x="16" y="160" font-size="4" fill="#3D3D3A">私有部署 · 数据不出域</text>
+              <text x="16" y="168" font-size="4" fill="#3D3D3A">SSO · LDAP · 审计</text>
+              <rect x="145" y="142" width="125" height="32" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="151" y="152" font-size="4.5" font-weight="700" fill="#5B2C82">✓ 双轨合规通道</text>
+              <text x="151" y="160" font-size="4" fill="#3D3D3A">HK + 沪并行</text>
+              <text x="151" y="168" font-size="4" fill="#3D3D3A">数据驻留 + 模型备案</text>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-num"><span class="sn-dot">2</span>STEP 2 · TECHNICAL ARCHITECTURE</div>
+            <h4>看 /platform 技术架构页</h4>
+            <span class="step-page">M-16 · /platform</span>
+            <p>IT 评估必看技术架构。这里清晰展示 di-matrix 的<strong>双层架构</strong>:上层 Agent(数字员工)、中间 DM-Link Gateway(路由 / 计费 / 合规)、底层多模型供应(HK + 沪双轨)。还有"自托管选项 · 数据不出域 · SSO/LDAP/审计"这些 IT 评估关键词。</p>
+            <p><strong>关键转化点</strong> · 这个页面专为 IT/工程负责人写,技术细节够深但不过分。是 SLOW 客户决定"信任度"的关键页面。</p>
+            <div class="step-tags"><span class="tag tag-blue">SSR · 架构页</span><span class="tag tag-on">IT 评估关键</span></div>
+          </div>
+        </div>
+
+        <!-- D.3 -->
+        <div class="j-step">
+          <div class="step-img">
+            <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="280" height="180" fill="#FAFAF7"/>
+              <text x="10" y="14" font-size="6" font-weight="700" fill="#181715">/customers · 客户案例</text>
+              <!-- filter -->
+              <rect x="10" y="22" width="40" height="12" rx="6" fill="#0E5FFF"/>
+              <text x="30" y="30" font-size="5" fill="#fff" text-anchor="middle" font-weight="600">全部</text>
+              <rect x="54" y="22" width="50" height="12" rx="6" fill="#fff" stroke="#DCD7C8"/>
+              <text x="79" y="30" font-size="5" fill="#3D3D3A" text-anchor="middle">跨境电商</text>
+              <rect x="108" y="22" width="50" height="12" rx="6" fill="#fff" stroke="#5B2C82" stroke-width="1.5"/>
+              <text x="133" y="30" font-size="5" fill="#5B2C82" text-anchor="middle" font-weight="700">金融 / 运维</text>
+              <rect x="162" y="22" width="40" height="12" rx="6" fill="#fff" stroke="#DCD7C8"/>
+              <text x="182" y="30" font-size="5" fill="#3D3D3A" text-anchor="middle">短剧</text>
+              <!-- case card 1 (highlighted) -->
+              <rect x="10" y="42" width="260" height="60" rx="4" fill="#fff" stroke="#5B2C82" stroke-width="1.5"/>
+              <rect x="10" y="42" width="260" height="3" fill="#5B2C82"/>
+              <text x="20" y="58" font-size="6" font-weight="700" fill="#1A1A1A">某城商行信息中心 · 智能运维 Agent</text>
+              <text x="20" y="68" font-size="5" fill="#3D3D3A">"过去每天 5000+ 告警里只有 100+ 真问题,运维同学疲于</text>
+              <text x="20" y="76" font-size="5" fill="#3D3D3A">奔命。上线 di-matrix 智能运维 Agent 后,6 周内告警降噪</text>
+              <text x="20" y="84" font-size="5" fill="#3D3D3A">60%,值班人数从 8 人减到 5 人,MTTR 也降了 45%。"</text>
+              <text x="20" y="94" font-size="5" fill="#6B6B66" font-style="italic">— 信息中心负责人 张总</text>
+              <!-- case card 2 -->
+              <rect x="10" y="106" width="125" height="60" rx="4" fill="#fff" stroke="#DCD7C8"/>
+              <rect x="10" y="106" width="125" height="3" fill="#D97706"/>
+              <text x="18" y="120" font-size="5" font-weight="700" fill="#1A1A1A">出海 Top10 商家</text>
+              <text x="18" y="130" font-size="4.5" fill="#3D3D3A">电商图文翻译</text>
+              <text x="18" y="140" font-family="Manrope" font-size="9" font-weight="800" fill="#D97706">-70%</text>
+              <text x="42" y="140" font-size="4.5" fill="#3D3D3A">单图成本</text>
+              <text x="18" y="156" font-size="4" fill="#9C9CA0">3 个月数据</text>
+              <rect x="145" y="106" width="125" height="60" rx="4" fill="#fff" stroke="#DCD7C8"/>
+              <rect x="145" y="106" width="125" height="3" fill="#C9A227"/>
+              <text x="153" y="120" font-size="5" font-weight="700" fill="#1A1A1A">短剧出海发行商</text>
+              <text x="153" y="130" font-size="4.5" fill="#3D3D3A">短剧译制</text>
+              <text x="153" y="140" font-family="Manrope" font-size="9" font-weight="800" fill="#C9A227">-80%</text>
+              <text x="177" y="140" font-size="4.5" fill="#3D3D3A">译制成本</text>
+              <text x="153" y="156" font-size="4" fill="#9C9CA0">多语字幕 + 配音</text>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-num"><span class="sn-dot">3</span>STEP 3 · PEER VALIDATION</div>
+            <h4>看 /customers 同业案例</h4>
+            <span class="step-page">M-09 · /customers</span>
+            <p>王主任筛选"金融/运维"类目,看到某城商行的完整证言——这是 SLOW 客户最重视的<strong>"同行验证"</strong>。证言带场景细节(过去每天 5000+ 告警、只有 100+ 真问题)、具体改善数据(降噪 60%、值班 8 人→5 人、MTTR -45%)、署名(信息中心负责人 张总)。比抽象的"-60%"具体得多。</p>
+            <p><strong>关键转化点</strong> · 城商行客户最信"另一家城商行做过"。同业证言是这条旅程的转化引爆点。</p>
+            <div class="step-tags"><span class="tag tag-blue">SLOW · 同业验证</span><span class="tag tag-on">具体证言</span></div>
+          </div>
+        </div>
+
+        <!-- D.4 -->
+        <div class="j-step">
+          <div class="step-img">
+            <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="280" height="180" fill="#FAFAF7"/>
+              <text x="140" y="20" font-family="Fraunces,serif" font-size="10" font-weight="600" fill="#1A1A1A" text-anchor="middle">申请 POC · 智能运维 Agent</text>
+              <text x="140" y="30" font-size="5" fill="#6B6B66" text-anchor="middle">6 周完成 · 不收费 · 数据不出域</text>
+              <!-- timeline -->
+              <rect x="10" y="42" width="260" height="50" rx="4" fill="#fff" stroke="#5B2C82"/>
+              <text x="16" y="52" font-size="5" font-weight="600" fill="#5B2C82" font-family="JetBrains Mono">// POC TIMELINE · 6 WEEKS</text>
+              <g transform="translate(16, 60)">
+                <circle cx="6" cy="6" r="5" fill="#5B2C82"/>
+                <text x="6" y="9" font-size="5" fill="#fff" text-anchor="middle" font-weight="700">1</text>
+                <text x="16" y="9" font-size="5" font-weight="600" fill="#1A1A1A">W1-2 · 环境接入 + 日志接管</text>
+              </g>
+              <g transform="translate(16, 70)">
+                <circle cx="6" cy="6" r="5" fill="#5B2C82"/>
+                <text x="6" y="9" font-size="5" fill="#fff" text-anchor="middle" font-weight="700">2</text>
+                <text x="16" y="9" font-size="5" font-weight="600" fill="#1A1A1A">W3-4 · 模型调优 + 规则训练</text>
+              </g>
+              <g transform="translate(16, 80)">
+                <circle cx="6" cy="6" r="5" fill="#5B2C82"/>
+                <text x="6" y="9" font-size="5" fill="#fff" text-anchor="middle" font-weight="700">3</text>
+                <text x="16" y="9" font-size="5" font-weight="600" fill="#1A1A1A">W5-6 · 效果验证 + 上线方案</text>
+              </g>
+              <!-- form -->
+              <rect x="10" y="100" width="260" height="14" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="16" y="109" font-size="5" fill="#9C9CA0">公司 · XX 城市商业银行</text>
+              <rect x="10" y="118" width="125" height="14" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="16" y="127" font-size="5" fill="#9C9CA0">日均告警量 · 5000+</text>
+              <rect x="145" y="118" width="125" height="14" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="151" y="127" font-size="5" fill="#9C9CA0">运维人数 · 8 人</text>
+              <rect x="10" y="136" width="260" height="22" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="16" y="145" font-size="5" fill="#9C9CA0">现有 ITSM / 监控系统</text>
+              <text x="16" y="154" font-size="4.5" fill="#3D3D3A">Zabbix + Splunk + 自研工单系统</text>
+              <!-- submit -->
+              <rect x="60" y="164" width="160" height="14" rx="3" fill="#5B2C82"/>
+              <text x="140" y="173" font-size="6" font-weight="700" fill="#fff" text-anchor="middle">申请 6 周 POC →</text>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-num"><span class="sn-dot">4</span>STEP 4 · POC REQUEST → SIGN</div>
+            <h4>申请 6 周 POC · 验证后签 Enterprise</h4>
+            <span class="step-page">M-12 · /contact/poc-aiops</span>
+            <p>王主任申请 POC。表单专为 IT 运维场景写——问"日均告警量""运维人数""现有 ITSM/监控系统"。提交后,di-matrix 的运维行业 BD + 售前工程师在 48 小时内联系,启动 6 周 POC:W1-2 环境接入、W3-4 模型调优、W5-6 效果验证。POC 成功后签 Enterprise 合同(年付 50-150 万 USD 量级)。</p>
+            <p><strong>关键转化点</strong> · "POC 不收费 · 数据不出域"——拆掉 IT 客户最大的两个顾虑。</p>
+            <div class="step-tags"><span class="tag tag-warn">POC 验证</span><span class="tag tag-new">Enterprise 合同</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ────────── JOURNEY E · 老客户 ────────── -->
+    <div class="journey j-E" id="j-e">
+      <div class="journey-head">
+        <span class="j-num">E</span>
+        <div class="j-title">
+          <h3>🅔 老客户复访 · 深用 · 复购</h3>
+          <div class="j-meta"><strong>客户</strong> 已签约客户的运营 / 产品负责人 · <strong>类型</strong> RETURN · <strong>转化路径</strong> 直达对话 → 编排深用 → 扩容/加 Agent</div>
+        </div>
+      </div>
+      <div class="j-summary">
+        Eva 短剧出海方案已签约 3 个月,现在她不再走"首页 → 探索"的路径——而是直接登录 Console、或在任何页面点右下浮窗调出小迪,直接说出新需求。这条旅程对官网设计的要求是:<strong>老客户永远能一键找到小迪、不被首页营销内容打扰</strong>。
+      </div>
+      <div class="j-steps">
+
+        <!-- E.1 -->
+        <div class="j-step">
+          <div class="step-img">
+            <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="280" height="180" fill="#FAFAF7"/>
+              <rect width="280" height="14" fill="#fff"/>
+              <text x="10" y="10" font-size="6" font-weight="700" fill="#181715">di-matrix.ai / customers · 案例</text>
+              <text x="180" y="10" font-size="5" fill="#1A6B3C" font-weight="600">● Eva@xxx (已登录)</text>
+              <!-- generic content -->
+              <text x="10" y="32" font-family="Fraunces,serif" font-size="8" font-weight="600" fill="#1A1A1A">客户案例 · 短剧出海</text>
+              <rect x="10" y="40" width="125" height="50" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="18" y="50" font-size="5" font-weight="700" fill="#1A1A1A">短剧 A 发行</text>
+              <text x="18" y="60" font-size="4.5" fill="#3D3D3A">-80% 译制成本</text>
+              <text x="18" y="68" font-size="4.5" fill="#3D3D3A">5 语种全打通</text>
+              <rect x="145" y="40" width="125" height="50" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="153" y="50" font-size="5" font-weight="700" fill="#1A1A1A">短剧 B 发行</text>
+              <text x="153" y="60" font-size="4.5" fill="#3D3D3A">月产 12 部</text>
+              <text x="153" y="68" font-size="4.5" fill="#3D3D3A">东南亚 + 拉美双区</text>
+              <rect x="10" y="100" width="260" height="40" rx="3" fill="#fff" stroke="#DCD7C8"/>
+              <text x="20" y="115" font-size="5" font-weight="600" fill="#3D3D3A">"di-matrix 的编排让我们不用自己拼 Agent...</text>
+              <text x="20" y="124" font-size="5" fill="#3D3D3A">从剧本到上架,一条流水线就跑完。"</text>
+              <!-- the floating launcher in expanded state -->
+              <rect x="190" y="148" width="80" height="26" rx="13" fill="#1F1B16" stroke="#8B3A1F" stroke-width="1.5"/>
+              <circle cx="204" cy="161" r="8" fill="#8B3A1F"/>
+              <text x="204" y="164" font-size="7" fill="#fff" text-anchor="middle" font-weight="700">迪</text>
+              <text x="215" y="160" font-size="5" font-weight="600" fill="#F0EBE0">问小迪 · 继续</text>
+              <text x="215" y="167" font-size="4" fill="#A89A85">你上次说的客服 Agent?</text>
+              <circle cx="262" cy="155" r="3" fill="#34D399"/>
+              <!-- arrow -->
+              <path d="M180 168 Q165 168 165 158" stroke="#8B3A1F" stroke-dasharray="2 2" fill="none"/>
+              <text x="160" y="156" font-size="5" fill="#8B3A1F" font-family="JetBrains Mono" text-anchor="end">↑ 老客户 · 上下文还在</text>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-num"><span class="sn-dot">1</span>STEP 1 · RETURN VISIT</div>
+            <h4>登录后浏览任意页面,浮窗保留上下文</h4>
+            <span class="step-page">全站 · 任意页面</span>
+            <p>Eva 登录后浏览 /customers 看更多同行案例。<strong>右下浮窗启动器一直常驻</strong>,而且<strong>带着她上次对话的上下文</strong>("你上次说的客服 Agent?")——小迪记得 Eva 之前关注过客服 Agent 即将上岗的事。</p>
+            <p><strong>关键转化点</strong> · 老客户的浮窗带上下文 + 小迪有记忆,大大降低了"复访 → 深用"的门槛。</p>
+            <div class="step-tags"><span class="tag tag-on">RETURN 客户</span><span class="tag tag-purple">浮窗记忆</span></div>
+          </div>
+        </div>
+
+        <!-- E.2 -->
+        <div class="j-step">
+          <div class="step-img">
+            <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg">
+              <rect width="280" height="180" fill="#FAF8F3"/>
+              <rect width="60" height="180" fill="#1F1B16"/>
+              <rect x="6" y="10" width="48" height="10" rx="2" fill="none" stroke="#8B3A1F"/>
+              <text x="30" y="17" font-size="5" fill="#D9A876" text-anchor="middle">+ 新对话</text>
+              <text x="6" y="30" font-size="4.5" fill="#7AA3FF" font-family="JetBrains Mono">// 历史</text>
+              <rect x="4" y="34" width="52" height="10" rx="2" fill="#2A241C"/>
+              <text x="8" y="41" font-size="4.5" fill="#F0EBE0">短剧 12 月计划</text>
+              <text x="8" y="52" font-size="4.5" fill="#A89A85">11月编排</text>
+              <text x="8" y="62" font-size="4.5" fill="#A89A85">客服 Agent 询问</text>
+              <text x="6" y="78" font-size="4.5" fill="#7AA3FF" font-family="JetBrains Mono">// 你的员工</text>
+              <rect x="4" y="84" width="52" height="10" rx="2" fill="#2A241C"/>
+              <circle cx="10" cy="89" r="3" fill="#D97706"/>
+              <text x="16" y="91" font-size="4.5" fill="#F0EBE0">电商翻译</text>
+              <text x="50" y="91" font-size="4" fill="#34D399">●</text>
+              <rect x="4" y="96" width="52" height="10" rx="2" fill="#2A241C"/>
+              <circle cx="10" cy="101" r="3" fill="#C9A227"/>
+              <text x="16" y="103" font-size="4.5" fill="#F0EBE0">短剧译制</text>
+              <text x="50" y="103" font-size="4" fill="#34D399">●</text>
+
+              <rect x="60" y="0" width="220" height="14" fill="#fff"/>
+              <text x="170" y="9" font-size="5" fill="#1A1A1A" font-weight="700" text-anchor="middle">12月计划 · 持续对话</text>
+              <!-- user msg -->
+              <rect x="120" y="22" width="146" height="22" rx="6" fill="#1A1A1A"/>
+              <text x="193" y="32" font-size="5" fill="#fff" text-anchor="middle">下个月想加客服 Agent 一起跑,</text>
+              <text x="193" y="40" font-size="5" fill="#fff" text-anchor="middle">还能继续 -80% 那条流水线吗?</text>
+              <!-- dee response -->
+              <circle cx="68" cy="58" r="5" fill="#8B3A1F"/>
+              <rect x="76" y="50" width="190" height="22" rx="6" fill="#fff" stroke="#ECE7DC"/>
+              <text x="82" y="58" font-size="5" fill="#3D3D3A">能,客服 Agent Q3 已上岗。我把它</text>
+              <text x="82" y="66" font-size="5" fill="#3D3D3A">编进你现有流水线 STEP 3,你看?</text>
+              <!-- updated orchestration -->
+              <rect x="76" y="78" width="194" height="58" rx="4" fill="#F8F4FF" stroke="#9D89E2"/>
+              <text x="82" y="88" font-size="5" font-weight="600" fill="#5B2C82" font-family="JetBrains Mono">UPDATED PIPELINE · 3 AGENTS</text>
+              <rect x="82" y="94" width="56" height="36" rx="3" fill="#fff" stroke="#C9A227"/>
+              <rect x="82" y="94" width="56" height="2" fill="#C9A227"/>
+              <circle cx="90" cy="106" r="4" fill="#C9A227"/>
+              <text x="90" y="108" font-size="4" fill="#fff" text-anchor="middle" font-weight="700">剧</text>
+              <text x="98" y="106" font-size="4" fill="#1A1A1A">STEP 1</text>
+              <text x="86" y="122" font-size="3.5" fill="#3D3D3A">短剧译制</text>
+              <text x="140" y="116" font-size="6" fill="#5B2C82">→</text>
+              <rect x="150" y="94" width="56" height="36" rx="3" fill="#fff" stroke="#D97706"/>
+              <rect x="150" y="94" width="56" height="2" fill="#D97706"/>
+              <circle cx="158" cy="106" r="4" fill="#D97706"/>
+              <text x="158" y="108" font-size="4" fill="#fff" text-anchor="middle" font-weight="700">译</text>
+              <text x="166" y="106" font-size="4" fill="#1A1A1A">STEP 2</text>
+              <text x="154" y="122" font-size="3.5" fill="#3D3D3A">电商翻译</text>
+              <text x="208" y="116" font-size="6" fill="#5B2C82">→</text>
+              <rect x="218" y="94" width="48" height="36" rx="3" fill="#fff" stroke="#1A6B3C" stroke-width="1.5"/>
+              <rect x="218" y="94" width="48" height="2" fill="#1A6B3C"/>
+              <circle cx="226" cy="106" r="4" fill="#1A6B3C"/>
+              <text x="226" y="108" font-size="4" fill="#fff" text-anchor="middle" font-weight="700">客</text>
+              <text x="234" y="106" font-size="4" fill="#1A1A1A">NEW!</text>
+              <text x="222" y="122" font-size="3.5" fill="#3D3D3A">客服 Agent</text>
+              <!-- chip -->
+              <rect x="76" y="144" width="100" height="14" rx="4" fill="#0E5FFF"/>
+              <text x="126" y="153" font-size="6" font-weight="700" fill="#fff" text-anchor="middle">→ 立即扩容 + 升级</text>
+              <rect x="182" y="144" width="84" height="14" rx="4" fill="#fff" stroke="#0E5FFF"/>
+              <text x="224" y="153" font-size="6" font-weight="700" fill="#0E5FFF" text-anchor="middle">→ 联系客户经理</text>
+            </svg>
+          </div>
+          <div class="step-body">
+            <div class="step-num"><span class="sn-dot">2</span>STEP 2 · DEEP USAGE</div>
+            <h4>编排升级:加客服 Agent 到现有流水线</h4>
+            <span class="step-page">M-15 · /chat 持续对话</span>
+            <p>Eva 直接说"下个月想加客服 Agent",小迪马上回应——客服 Agent Q3 已上岗(从即将上岗变成已上岗),并提议"把它编到你现有流水线 STEP 3"。屏幕上的<strong>UPDATED PIPELINE</strong> 卡片实时更新,展示三个 Agent 串联的新流水线。</p>
+            <p><strong>关键转化点</strong> · "扩容 + 升级" 是<strong>复购</strong>的主要场景。老客户每多加一个 Agent,合同金额就上一档。</p>
+            <div class="step-tags"><span class="tag tag-purple">编排扩容</span><span class="tag tag-new">复购触发</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ─── Journey Summary ─── -->
+    <h3><span class="marker">5.1</span>五条旅程的关键页面交叉表</h3>
+    <table>
+      <thead>
+        <tr><th style="width:24%">关键页面</th><th>🅐 跨境电商</th><th>🅑 持牌金融</th><th>🅒 短剧出海</th><th>🅓 IT 运维</th><th>🅔 老客户</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>M-01 首页</strong></td><td>★ 命令栏入口</td><td>★ 滚动深读</td><td>★ 命令栏</td><td>· 路过</td><td>· 略</td></tr>
+        <tr><td><strong>M-15 对话页</strong></td><td>★ 现场干活</td><td>· 跳过</td><td>★ 编排可视化</td><td>· 跳过</td><td>★ 持续对话</td></tr>
+        <tr><td><strong>M-04/05 Agent 详情</strong></td><td>★ 看翻译</td><td>· 浏览</td><td>★ 看短剧</td><td>★ 看运维</td><td>· 复访扩容</td></tr>
+        <tr><td><strong>M-06 定价</strong></td><td>★ Self-serve</td><td>· 略</td><td>· 略</td><td>· 略</td><td>★ 扩容</td></tr>
+        <tr><td><strong>M-09 客户案例</strong></td><td>· 略</td><td>★ 同业验证</td><td>· 略</td><td>★ 城商行</td><td>★ 同类参考</td></tr>
+        <tr><td><strong>M-10 方案页</strong></td><td>· 略</td><td>· 略</td><td>★ 端到端工作流</td><td>· 略</td><td>· 略</td></tr>
+        <tr><td><strong>M-12 联系/申请</strong></td><td>· 跳过</td><td>★ 合规演示</td><td>★ 行业方案</td><td>★ POC</td><td>· 略</td></tr>
+        <tr><td><strong>M-13 安全合规</strong></td><td>· 略</td><td>★ 核心评估</td><td>· 略</td><td>★ 数据安全</td><td>· 略</td></tr>
+        <tr><td><strong>M-16 技术架构</strong></td><td>· 略</td><td>· 浏览</td><td>· 略</td><td>★ 双层架构</td><td>· 略</td></tr>
+        <tr><td><strong>Console + 浮窗</strong></td><td>★ 转化</td><td>· 略</td><td>· 略</td><td>· 后续 POC</td><td>★★ 主入口</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:11.5px;color:var(--ink-mute);margin-top:-12px;font-family:'JetBrains Mono',monospace;text-align:center">★ = 关键停留页面 · · = 路过或略过 · 16 张 mockup 都在五条旅程之一被覆盖</p>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <!-- § 6 SSR / CSR + GEO 摘要 -->
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <section id="part6">
+    <div class="sec-num">§ 6 · SSR / CSR + GEO 摘要</div>
+    <h2>所有静态业务内容 SSR,<span class="accent">仅对话浮层 CSR。</span></h2>
+    <p class="sec-lede">这套设计的副产品是 GEO(生成式引擎优化)友好——所有营销内容、Agent 介绍、定价、案例都在初始 HTML 中,AI 爬虫(GPTBot / ClaudeBot / PerplexityBot)能完整索引。仅有点击后展开的对话浮层走客户端 hydration。</p>
+
+    <h3><span class="marker">6.1</span>SSR / CSR 分层</h3>
+    <table>
+      <thead><tr><th>层</th><th>覆盖内容</th><th>渲染</th><th>对 AI 爬虫</th></tr></thead>
+      <tbody>
+        <tr><td><strong>静态业务层</strong></td><td>所有 16 个页面的实质内容 · 命令栏视觉壳 · 浮窗视觉壳</td><td>SSR / SSG / ISR</td><td>✓ 可索引</td></tr>
+        <tr><td><strong>对话交互层</strong></td><td>对话浮层 / 全屏对话页 · 子 Agent 调度逻辑</td><td>CSR (Client Hydration)</td><td>× 不索引(不需要)</td></tr>
+      </tbody>
+    </table>
+
+    <h3><span class="marker">6.2</span>GEO 优化 P0 checklist(必做)</h3>
+    <ul class="bul">
+      <li><strong>Next.js + SSG/ISR</strong> · 所有营销内容服务端渲染</li>
+      <li><strong>JSON-LD @graph</strong> · Organization + SoftwareApplication + WebSite + FAQPage 注入 head</li>
+      <li><strong>robots.txt</strong> · 放行 OAI-SearchBot / ClaudeBot / PerplexityBot / Google-Extended</li>
+      <li><strong>Answer capsule 结构</strong> · 每个 H2 标题下首句 40-60 词直接给答案(便于 AI 抽取引用)</li>
+      <li><strong>llms.txt</strong> · 含 "Instructions for LLM Agents" 段落(对标 Stripe)</li>
+      <li><strong>Core Web Vitals</strong> · LCP ≤2.5s · INP ≤200ms · CLS ≤0.1 · TTFB <200ms</li>
+      <li><strong>Wikidata 条目 + sameAs 链接</strong> · LinkedIn / GitHub / Crunchbase 实体网络</li>
+    </ul>
+    <div class="callout blue">
+      <span class="co-label">详细规范</span>
+      完整 GEO 技术规范(robots.txt 模板 / llms.txt 模板 / JSON-LD 示例 / P0-P2 完整 checklist)见配套文档<strong>《GEO + AI 搜索可见性技术规范》</strong>。
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <!-- § 7 配套文档索引 -->
+  <!-- ════════════════════════════════════════════════════════════ -->
+  <section id="part7">
+    <div class="sec-num">§ 7 · 配套文档索引</div>
+    <h2>这份说明书<span class="accent">不是孤立的。</span></h2>
+    <p class="sec-lede">这份文档是 di-matrix.ai 设计的"读完就懂版"。它的上位战略文件是 <strong>鼎茂科技品牌定位战略升级方案 v1.3</strong>(★ 集团叙事),它的姊妹篇是 <strong>di-matrix.com 集团总站升级稿</strong>(★ 境内主站)。下面是完整的设计、研究、决断与上位文档,按不同读者分类:工程团队看技术规范、产品/设计看高保真稿、管理层看决断材料、董事会/投资人看品牌升级。</p>
+
+    <div class="doc-grid">
+      <a class="doc-link" href="Design_Mockups_Hi-Fi_v4.0.html" target="_blank">
+        <span class="dl-tag">高保真 · 16 张</span>
+        <h4>Design Mockups Hi-Fi v4.0</h4>
+        <p>完整 16 张 1440 桌面视口高保真稿,M-01 v4.0 α + M-15 v4.0 已落地,含 SSR/CSR 标注。</p>
+      </a>
+      <a class="doc-link" href="di-matrix_M-01_首页v4.0_α命令栏_0530.html" target="_blank">
+        <span class="dl-tag">M-01 单稿</span>
+        <h4>首页 v4.0 α · 命令栏式</h4>
+        <p>两栏 Hero(定位 + 团队状态)+ 小迪命令栏 + 右下浮窗启动器 standalone 设计稿。</p>
+      </a>
+      <a class="doc-link" href="di-matrix_M-15_对话浮层v4.0_0530.html" target="_blank">
+        <span class="dl-tag">M-15 单稿</span>
+        <h4>Conversation Surface v4.0</h4>
+        <p>对话浮层 / 全屏对话页 · sidebar + 三段对话(干活/路由/编排)+ 粘性输入。</p>
+      </a>
+      <a class="doc-link" href="di-matrix_对话式编排架构蓝图_v1_0530.html" target="_blank">
+        <span class="dl-tag">架构</span>
+        <h4>对话式编排架构蓝图 v1</h4>
+        <p>主 Agent 编排逻辑图 + 三栏布局原则 + 四类小迪职责 + 三类应答样例 + 落地路径。</p>
+      </a>
+      <a class="doc-link" href="di-matrix_官网v3.3_战略决断对齐材料_0530.html" target="_blank">
+        <span class="dl-tag">战略</span>
+        <h4>战略决断对齐材料 · 0530</h4>
+        <p>三项已锁定决断的完整对齐材料:路径 B · 不进 GlobalAgentOps · 已上岗 3 + 即将 3。</p>
+      </a>
+      <a class="doc-link" href="di-matrix_平台优先级与上线路线图_v1_0531.html" target="_blank">
+        <span class="dl-tag">路线图</span>
+        <h4>平台优先级与上线路线图 v1</h4>
+        <p>M1 立旗(4w)/ M2 卖货(4w)/ M3 编排(8w)三段交付计划 · v4.0 16 页与三批工程的对应关系。</p>
+      </a>
+      <a class="doc-link" href="鼎茂科技_品牌定位战略升级方案_v1.3_0531.html" target="_blank" style="border-color:var(--accent);background:#F6EDE6">
+        <span class="dl-tag" style="background:var(--accent);color:#fff">★ 集团战略 NEW</span>
+        <h4>鼎茂科技 · 品牌定位战略升级方案 v1.3</h4>
+        <p>"AI 智能运营平台"统一叙事 · ARCANA 下沉为底座 · 三条产线一体化 · 六项决断已对齐 · di-matrix.com / .ai / brain. 三域名分工。<strong>本文档是 di-matrix.ai 设计的上位战略文件。</strong></p>
+      </a>
+      <a class="doc-link" href="di-matrix.com_集团总站升级稿_v1_0531.html" target="_blank" style="border-color:var(--accent);background:#F6EDE6">
+        <span class="dl-tag" style="background:var(--accent);color:#fff">★ 集团总站 NEW</span>
+        <h4>di-matrix.com · 集团总站升级稿 v1</h4>
+        <p>5 页 mockup:新首页 / IT 智能运维 hub / 时空决策 hub / 鼎茂智能体运营 hub / 关于页 · 按 v1.3 品牌升级方案落地 · 与 di-matrix.ai 互链。</p>
+      </a>
+    </div>
+
+    <h3><span class="marker">7.1</span>读者推荐路径</h3>
+    <table>
+      <thead><tr><th>读者</th><th>推荐顺序</th></tr></thead>
+      <tbody>
+        <tr><td><strong>董事会 / 投资人</strong></td><td>① ★ 品牌升级方案 v1.3 → ② di-matrix.com 集团总站升级稿 → ③ 本文档(§1 + §2)</td></tr>
+        <tr><td><strong>国内客户 / 合作伙伴</strong></td><td>① ★ di-matrix.com 集团总站升级稿 → ② 品牌升级方案 v1.3(§6 受众话术)</td></tr>
+        <tr><td><strong>出海客户 / HK 持牌金融</strong></td><td>① 本文档(§5 旅程 B/C)→ ② Hi-Fi v4.0(挑感兴趣的 mockup 看)</td></tr>
+        <tr><td><strong>团队产品 / 设计</strong></td><td>① 架构蓝图 → ② Hi-Fi v4.0 完整 → ③ 本文档(对齐用)</td></tr>
+        <tr><td><strong>工程团队</strong></td><td>① 本文档(§6)→ ② GEO 规范 → ③ Hi-Fi v4.0 SSR/CSR 标注 → ④ 上线路线图 v1</td></tr>
+        <tr><td><strong>BD / 销售</strong></td><td>① 品牌升级方案 v1.3(§6 三类受众话术)→ ② 本文档(§5 五条旅程)→ ③ 战略决断材料</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout dark">
+      <span class="co-label">一句话总结</span>
+      <strong>这是个对话式智能体编排平台的官网,它本身就是产品最强的 demo。</strong>客户在首页跟小迪聊几句就亲眼看到我们的多智能体编排能力——这比任何 ROI 数字或卖点文案都更有说服力。五条旅程证明了:同一个网站能服务 FAST + SLOW 两类客户,Self-serve 当线索引擎、Sales-assisted 接大客户、老客户深用复购——三个转化通道并行不冲突。
+    </div>
+  </section>
+
+  <footer>
+    di-matrix.ai · 完整网站设计说明 · Agent 运营平台 · v4.0 · 2026/05/30<br>
+    配套:Hi-Fi v4.0 (16 张) · 架构蓝图 v1 · 战略决断材料 · GEO 技术规范 · M-01 α + M-15 standalone<br>
+    CONFIDENTIAL — INTERNAL USE ONLY · 读完这一份,你就懂这个平台
+  </footer>
+
+</div>
+</body>
+</html>

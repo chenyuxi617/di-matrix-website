@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>di-matrix 官网设计说明 v1.2</title>
+<style>
+  :root {
+    --ink: #1a1814;
+    --ink-soft: #4a4740;
+    --ink-muted: #8c8880;
+    --warm: #FAF9F6;
+    --warm-soft: #F0EDE8;
+    --border: #E8E4DF;
+    --agent: #5B5BD6;
+    --agent-light: #EEEEF8;
+    --green: #059669;
+    --green-light: #ECFDF5;
+    --orange: #D97706;
+    --orange-light: #FFFBEB;
+    --red: #DC2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--warm);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  /* Layout */
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 240px;
+    shrink: 0;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    background: white;
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 24px 0;
+    z-index: 10;
+  }
+  .sidebar-logo {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .sidebar-logo .brand { font-size: 14px; font-weight: 800; letter-spacing: -0.3px; color: var(--ink); }
+  .sidebar-logo .meta { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+  .sidebar-section { padding: 8px 20px 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); }
+  .sidebar a {
+    display: block;
+    padding: 6px 20px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .sidebar a:hover { color: var(--agent); background: var(--agent-light); border-left-color: var(--agent); }
+  .main { margin-left: 240px; padding: 48px 60px 80px; max-width: 1100px; }
+
+  /* Typography */
+  h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
+  h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; margin: 48px 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 15px; font-weight: 700; margin: 28px 0 10px; color: var(--ink); }
+  h4 { font-size: 13px; font-weight: 700; margin: 16px 0 6px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.05em; }
+  p { margin-bottom: 12px; color: var(--ink-soft); }
+  ul, ol { padding-left: 20px; color: var(--ink-soft); margin-bottom: 12px; }
+  li { margin-bottom: 5px; }
+  strong { color: var(--ink); font-weight: 600; }
+  code { background: var(--warm-soft); border: 1px solid var(--border); padding: 1px 6px; border-radius: 4px; font-size: 12px; font-family: "SF Mono", "Fira Code", monospace; color: var(--agent); }
+
+  /* Components */
+  .meta-header { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; flex-wrap: wrap; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+  .badge-blue { background: var(--agent-light); color: var(--agent); }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-orange { background: var(--orange-light); color: var(--orange); }
+  .badge-gray { background: var(--warm-soft); color: var(--ink-muted); }
+
+  .card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin-bottom: 16px; }
+  .card-title { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+  .card-desc { font-size: 13px; color: var(--ink-soft); }
+
+  .page-block {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .page-block-header {
+    padding: 16px 24px;
+    background: var(--warm-soft);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .page-block-header h3 { margin: 0; font-size: 14px; }
+  .page-block-body { padding: 20px 24px; }
+
+  .section-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  .section-item { background: var(--warm-soft); border-radius: 10px; padding: 14px 16px; }
+  .section-item .label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-muted); margin-bottom: 6px; }
+  .section-item .value { font-size: 13px; color: var(--ink-soft); }
+
+  .journey-flow { display: flex; align-items: stretch; gap: 0; margin: 20px 0; flex-wrap: wrap; }
+  .journey-step {
+    flex: 1;
+    min-width: 100px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 12px;
+    text-align: center;
+    position: relative;
+  }
+  .journey-step + .journey-step::before {
+    content: "→";
+    position: absolute;
+    left: -16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-muted);
+    font-size: 16px;
+    background: var(--warm);
+    z-index: 1;
+  }
+  .journey-step .step-num { font-size: 10px; font-weight: 700; color: var(--agent); margin-bottom: 4px; }
+  .journey-step .step-name { font-size: 12px; font-weight: 700; color: var(--ink); }
+  .journey-step .step-desc { font-size: 11px; color: var(--ink-muted); margin-top: 4px; }
+
+  .flow-list { list-style: none; padding: 0; }
+  .flow-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .flow-list li:last-child { border-bottom: none; }
+  .flow-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--agent-light);
+    color: var(--agent);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    shrink: 0;
+    flex-shrink: 0;
+  }
+  .flow-content .title { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .flow-content .desc { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+  th { background: var(--warm-soft); padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); border-bottom: 1px solid var(--border); }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--ink-soft); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--warm-soft); }
+
+  .phase-block { border-radius: 12px; padding: 20px 24px; margin-bottom: 20px; }
+  .phase-1 { background: #EEF2FF; border: 1px solid #C7D2FE; }
+  .phase-2 { background: #ECFDF5; border: 1px solid #A7F3D0; }
+  .phase-3 { background: #FFF7ED; border: 1px solid #FED7AA; }
+  .phase-title { font-size: 14px; font-weight: 800; margin-bottom: 12px; }
+  .phase-1 .phase-title { color: #4338CA; }
+  .phase-2 .phase-title { color: #065F46; }
+  .phase-3 .phase-title { color: #92400E; }
+
+  .arch-diagram {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  .arch-layer {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .arch-node {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .arch-arrow { text-align: center; color: var(--ink-muted); font-size: 18px; margin: 4px 0; }
+
+  .info-box { border-radius: 10px; padding: 14px 18px; margin: 14px 0; font-size: 13px; }
+  .info-box.blue { background: var(--agent-light); border-left: 3px solid var(--agent); color: var(--ink-soft); }
+  .info-box.green { background: var(--green-light); border-left: 3px solid var(--green); color: var(--ink-soft); }
+
+  .toc-link { color: var(--agent); text-decoration: none; }
+  .toc-link:hover { text-decoration: underline; }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; padding: 24px 20px; }
+    .section-grid { grid-template-columns: 1fr; }
+    .journey-flow { flex-direction: column; }
+    .journey-step + .journey-step::before { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">di-matrix</div>
+    <div class="meta">官网设计说明 v1.2 · 2026.06</div>
+  </div>
+  <div class="sidebar-section">概述</div>
+  <a href="#overview">产品定位</a>
+  <a href="#arch">产品四层架构</a>
+  <a href="#nav">导航架构</a>
+  <div class="sidebar-section">页面说明</div>
+  <a href="#home">首页 /</a>
+  <a href="#agents">员工目录 /agents</a>
+  <a href="#studios">工作室 /studios</a>
+  <a href="#solutions">Practice /practice</a>
+  <a href="#pricing">定价 /pricing</a>
+  <a href="#platform">开放平台 /platform</a>
+  <a href="#chat">对话体验 /chat</a>
+  <a href="#agent-detail">员工详情页</a>
+  <a href="#contact">联系我们 /contact</a>
+  <a href="#signup">注册 /signup</a>
+  <a href="#dashboard">用户仪表盘 /dashboard</a>
+  <a href="#checkout">支付结算 /checkout</a>
+  <a href="#ecosystem">生态合作 /ecosystem</a>
+  <div class="sidebar-section">故事线</div>
+  <a href="#browse-story">浏览故事线</a>
+  <a href="#user-journey">用户转化旅程</a>
+  <div class="sidebar-section">规划</div>
+  <a href="#phase">分期建设计划</a>
+</nav>
+
+<!-- Main Content -->
+<main class="main">
+
+  <!-- Header -->
+  <div class="meta-header">
+    <span class="badge badge-blue">官网设计说明</span>
+    <span class="badge badge-gray">v1.2</span>
+    <span class="badge badge-green">● 已上线 di-matrix-website.vercel.app</span>
+      <span class="badge badge-orange">2026.06 更新</span>
+  </div>
+  <h1>di-matrix 官网设计说明<span style="font-size:16px;font-weight:400;color:var(--ink-muted);margin-left:12px;">v1.1</span></h1>
+  <p style="font-size:15px;color:var(--ink-soft);max-width:680px;margin-bottom:32px;">
+    本文档描述 di-matrix 官网的整体信息架构、各页面功能模块、用户浏览故事线、转化旅程，以及分期建设规划，供产品/设计/研发团队对齐使用。
+  </p>
+
+  <!-- ─── 一、产品概述 ─── -->
+  <h2 id="overview">一、产品定位</h2>
+
+  <div class="section-grid">
+    <div class="section-item">
+      <div class="label">品牌名称</div>
+      <div class="value"><strong>di-matrix</strong>（数字矩阵）</div>
+    </div>
+    <div class="section-item">
+      <div class="label">核心产品</div>
+      <div class="value">跨境电商数字员工 SaaS 平台</div>
+    </div>
+    <div class="section-item">
+      <div class="label">目标用户</div>
+      <div class="value">跨境电商卖家（Shopify / Amazon / Lazada）、出海品牌运营团队</div>
+    </div>
+    <div class="section-item">
+      <div class="label">核心价值主张</div>
+      <div class="value">把专业的数字员工团队请进你的团队，替你完成跨境电商的视觉生产、选品决策、商品本地化等高重复性专业工作。</div>
+    </div>
+    <div class="section-item">
+      <div class="label">差异化定位</div>
+      <div class="value">不是"AI工具"，而是"数字员工"——有名字、有专长、有记忆、有协作，像真实员工一样融入你的工作流程。</div>
+    </div>
+    <div class="section-item">
+      <div class="label">调度中枢</div>
+      <div class="value"><strong>小迪</strong>——AI 调度总管，接收用户自然语言指令，自动拆解任务、编排工作室成员按序协作。</div>
+    </div>
+  </div>
+
+  <!-- ─── 二、四层架构 ─── -->
+  <h2 id="arch">二、产品四层架构</h2>
+
+  <p>di-matrix 的产品能力由浅入深分为四层，形成完整的商业转化漏斗：</p>
+
+  <div class="arch-diagram">
+    <div class="arch-layer">
+      <div class="arch-node" style="background:#F0FFF4;border:1px solid #86EFAC;color:#15803D;min-width:160px;">👤 用户</div>
+    </div>
+    <div class="arch-arrow">↓ 自然语言指令</div>
+    <div class="arch-layer">
+      <div class="arch-node" style="background:var(--agent-light);border:1px solid #A5B4FC;color:var(--agent);min-width:200px;">🧠 小迪 · AI 调度总管</div>
+    </div>
+    <div class="arch-arrow">↓ 任务拆解 · 工作室编排</div>
+    <div class="arch-layer">
+      <div class="arch-node" style="background:#EFF6FF;border:1px solid #93C5FD;color:#1D4ED8;">🎨 视觉工作室</div>
+      <div class="arch-node" style="background:#FFF7ED;border:1px solid #FCD34D;color:#92400E;">📊 选品运营工作室</div>
+      <div class="arch-node" style="background:#ECFDF5;border:1px solid #6EE7B7;color:#065F46;">🌐 本地化工作室</div>
+    </div>
+    <div class="arch-arrow">↓ 分配任务给成员</div>
+    <div class="arch-layer">
+      <div class="arch-node" style="background:var(--warm-soft);border:1px solid var(--border);color:var(--ink-soft);">✂️ 小抠</div>
+      <div class="arch-node" style="background:var(--warm-soft);border:1px solid var(--border);color:var(--ink-soft);">🏞️ 小景</div>
+      <div class="arch-node" style="background:var(--warm-soft);border:1px solid var(--border);color:var(--ink-soft);">🖼️ 小译</div>
+      <div class="arch-node" style="background:var(--warm-soft);border:1px solid var(--border);color:var(--ink-soft);">📡 小采</div>
+      <div class="arch-node" style="background:var(--warm-soft);border:1px solid var(--border);color:var(--ink-soft);">🔑 小词</div>
+      <div class="arch-node" style="background:var(--warm-soft);border:1px solid var(--border);color:var(--ink-soft);">✍️ 小文</div>
+      <span style="color:var(--ink-muted);font-size:13px;align-self:center;">… 共 10 名</span>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>层级</th><th>入口</th><th>用户意图</th><th>交付形式</th><th>适用阶段</th></tr></thead>
+    <tbody>
+      <tr><td><strong>试一试</strong></td><td>各员工详情页</td><td>零门槛感知产品价值</td><td>单次预览（不可下载）</td><td>新用户探索期</td></tr>
+      <tr><td><strong>Agent · 数字员工</strong></td><td>/agents 员工目录</td><td>批量执行单项任务</td><td>高清文件下载、积分消耗</td><td>注册用户日常使用</td></tr>
+      <tr><td><strong>Studio · 工作室</strong></td><td>/studios</td><td>驱动端到端项目交付</td><td>完整项目成品，含上下文记忆</td><td>付费订阅用户核心场景</td></tr>
+      <tr><td><strong>场景解决方案</strong></td><td>/practice</td><td>全自动业务流水线对接</td><td>API 对接、持续运行</td><td>企业版用户深度集成</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ─── 三、导航架构 ─── -->
+  <h2 id="nav">三、顶部导航架构</h2>
+
+  <table>
+    <thead><tr><th>导航项</th><th>路由</th><th>定位</th><th>目标访客</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Workforce</strong></td><td><code>/agents</code></td><td>员工目录——展示所有数字员工的能力与分类，是产品深度的核心展示页</td><td>想了解具体员工能力的访客</td></tr>
+      <tr><td><strong>Studios</strong></td><td><code>/studios</code></td><td>工作室目录——展示预建的多员工协作单元，含动态 Demo 演示</td><td>想快速启动完整业务场景的用户</td></tr>
+      <tr><td><strong>Practice</strong></td><td><code>/practice</code></td><td>实践库——整合场景化实践方案与真实业务案例，建立信任</td><td>有明确业务痛点、寻找方案的决策者</td></tr>
+      <tr><td><strong>Pricing</strong></td><td><code>/pricing</code></td><td>定价页——三档套餐（基础/专业/企业），帮助用户选型</td><td>有付费意向的用户</td></tr>
+      <tr><td><strong>Contact</strong></td><td><code>/contact</code></td><td>联系我们——多意图表单（订阅/企业定制/其他咨询）</td><td>准备行动的用户</td></tr>
+      <tr><td><strong>Ecosystem</strong></td><td><code>/ecosystem</code></td><td>生态合作——di-matrix × TokenOcean 联合落地页，展示算力基础设施合作体系</td><td>渠道伙伴、关注基础设施的决策者</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-box blue">
+    💡 导航设计原则：Workforce（能力宽度）→ Studios（能力深度）→ Solutions（场景匹配）→ Pricing（购买决策）→ Contact（行动转化），构成完整的决策引导链。
+  </div>
+
+  <!-- ─── 四、页面模块详解 ─── -->
+  <h2>四、页面模块详解</h2>
+
+  <!-- 首页 -->
+  <div class="page-block" id="home">
+    <div class="page-block-header">
+      <h3>🏠 首页 <code>/</code></h3>
+      <span class="badge badge-green">● 已上线</span>
+    </div>
+    <div class="page-block-body">
+      <p><strong>页面定位：</strong>品牌第一印象与价值传达。陌生用户在 10 秒内理解「di-matrix 是什么、能帮我做什么、值不值得继续看」。</p>
+
+      <h4>区块结构 & 用户获取的信息</h4>
+      <table>
+        <thead><tr><th>#</th><th>区块名称</th><th>用户获取的核心信息</th><th>关键交互</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><strong>Hero 区块</strong></td><td>产品名称、一句话价值主张（「把专业数字员工请进你的团队」）、员工工牌轮播（具体感知有哪些员工）</td><td>「免费试用 14 天」CTA → /signup；「查看定价」→ /pricing</td></tr>
+          <tr><td>2</td><td><strong>核心卖点</strong></td><td>三大差异化优势：永远在线不请假 / 对话即交付 / 越用越懂你的业务</td><td>视觉滚动，无需操作</td></tr>
+          <tr><td>3</td><td><strong>对比表</strong></td><td>与「招人」「外包」「传统AI工具」三种方案的优劣对比，建立信任并消除疑虑</td><td>无操作，读取信息</td></tr>
+          <tr><td>4</td><td><strong>三步拥有数字员工</strong></td><td>上手流程简单（选择员工 → 对话下达任务 → 获取成品），降低认知成本</td><td>无操作，读取信息</td></tr>
+          <tr><td>5</td><td><strong>用户证言</strong></td><td>真实用户反馈，建立社会信任，减少购买顾虑</td><td>无操作，读取信息</td></tr>
+          <tr><td>6</td><td><strong>算力合作</strong> <span class="badge badge-orange" style="font-size:10px;">新增</span></td><td>Infrastructure Partner 两栏区块：左侧「Agent 永远在线，因为算力无边界」文案 + di-matrix × TokenOcean 合作说明；右侧 6 个数据卡（30+节点/5大洲/BGP/TG/GPU/IDC）。位于用户证言之后、FAQ 之前，承接「为什么可以永不关机」的叙事锚点</td><td>「了解合作生态」→ /ecosystem</td></tr>
+          <tr><td>7</td><td><strong>FAQ</strong></td><td>解答最常见疑问（积分是什么？数据安全？和普通AI有何区别？）</td><td>折叠展开</td></tr>
+          <tr><td>8</td><td><strong>底部 CTA</strong></td><td>再次强化行动意愿</td><td>「立即开始」→ /signup</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box blue">浏览故事线：看到「有哪些员工」→ 理解「为什么比其他方案好」→ 知道「怎么开始」→ 放下疑虑 → 行动</div>
+    </div>
+  </div>
+
+  <!-- 员工目录 -->
+  <div class="page-block" id="agents">
+    <div class="page-block-header">
+      <h3>👥 员工目录 <code>/agents</code></h3>
+      <span class="badge badge-green">● 已上线</span>
+    </div>
+    <div class="page-block-body">
+      <p><strong>页面定位：</strong>产品能力的全面展示橱窗。用户来这里探索「有哪些员工、各自能做什么」，完成从「大概了解」到「找到适合我的员工」的转变。</p>
+
+      <h4>区块结构 & 用户获取的信息</h4>
+      <table>
+        <thead><tr><th>区块</th><th>用户获取的核心信息</th></tr></thead>
+        <tbody>
+          <tr><td><strong>左侧分类导航</strong></td><td>员工按场景分类（视觉与图像 / 选品与运营 / 本地化 / 建站与应用等），按角色分类（跨境卖家 / 内容创作者 / 分析师 / 开发者），快速找到与自己业务相关的员工</td></tr>
+          <tr><td><strong>精选员工卡片</strong>（默认视图）</td><td>6 名核心员工（小抠/小景/小译/小采/小词/小文），每张卡片含：员工名、能力描述、「查看详情」→ 员工详情页、「试一试」→ 体验</td></tr>
+          <tr><td><strong>搜索框</strong></td><td>关键词快速定位员工，如搜「翻译」找到小译</td></tr>
+          <tr><td><strong>底部 CTA</strong></td><td>「没找到你需要的？告诉小迪你的场景」→ /contact</td></tr>
+        </tbody>
+      </table>
+
+      <h4>当前员工清单（一期上线，共 10 名）</h4>
+      <table>
+        <thead><tr><th>员工</th><th>所属分类</th><th>核心能力</th><th>所属工作室</th></tr></thead>
+        <tbody>
+          <tr><td>✂️ 小抠</td><td>视觉与图像</td><td>批量智能抠图，输出白底/透明底图</td><td>视觉工作室</td></tr>
+          <tr><td>🏞️ 小景</td><td>视觉与图像</td><td>针对目标市场生成本地化场景背景</td><td>视觉工作室</td></tr>
+          <tr><td>🧑 小模</td><td>视觉与图像</td><td>生成本地化虚拟模特，商品融入穿着场景</td><td>视觉工作室</td></tr>
+          <tr><td>🖼️ 小译</td><td>视觉与图像</td><td>识别图内文字，翻译 30+ 语种保留原排版</td><td>视觉/本地化工作室</td></tr>
+          <tr><td>📡 小采</td><td>选品与运营</td><td>实时采集亚马逊销量/价格/评论趋势数据</td><td>亚马逊运营工作室</td></tr>
+          <tr><td>🔍 小竞</td><td>选品与运营</td><td>多维度竞品对标，识别差异化切入机会</td><td>亚马逊运营工作室</td></tr>
+          <tr><td>🔑 小词</td><td>选品与运营</td><td>构建关键词矩阵，优化 Listing 自然排名</td><td>亚马逊运营工作室</td></tr>
+          <tr><td>📋 小报</td><td>选品与运营</td><td>生成可执行的选品决策报告</td><td>亚马逊运营工作室</td></tr>
+          <tr><td>✍️ 小文</td><td>本地化</td><td>商品文案深度本地化翻译</td><td>本地化工作室</td></tr>
+          <tr><td>✅ 小审</td><td>本地化</td><td>Listing 合规审核，规避平台违规风险</td><td>本地化工作室</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 工作室 -->
+  <div class="page-block" id="studios">
+    <div class="page-block-header">
+      <h3>🏢 工作室 <code>/studios</code></h3>
+      <span class="badge badge-green">● 已上线</span>
+    </div>
+    <div class="page-block-body">
+      <p><strong>页面定位：</strong>产品核心能力的深度展示页，主打「一句话启动完整AI生产线」的协作模式。是从「了解」到「想用」的关键转化页。</p>
+
+      <h4>区块结构 & 用户获取的信息</h4>
+      <table>
+        <thead><tr><th>区块</th><th>用户获取的核心信息</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Hero 区</strong></td><td>工作室的核心价值主张（不只是一个员工，而是一整个专业工作室），三个特点徽章（多员工协同/端到端交付/一句话启动）</td></tr>
+          <tr><td><strong>动态 Demo</strong>（LiveDemo 组件）</td><td>4 阶段动画演示：打字输入指令 → 深度思考分析 → 多 Agent 并行编排（进度条） → 交付成果列出。让用户直观感受「一句话→完整交付」的流程</td></tr>
+          <tr><td><strong>正式上线工作室</strong>（3 个）</td><td>每个卡片：工作室名称 + 功能描述 + 典型触发场景 + 「试一试」深链到 /chat?studio=xxx</td></tr>
+          <tr><td><strong>即将上线工作室</strong>（3 个）</td><td>预告未来能力（电商全球化/短视频/品牌增长），引导「加入候补名单」</td></tr>
+          <tr><td><strong>定制 CTA</strong></td><td>「你的行业没有专属工作室？」→ 引导到 /contact 说明定制需求</td></tr>
+        </tbody>
+      </table>
+
+      <h4>当前工作室清单</h4>
+      <table>
+        <thead><tr><th>工作室</th><th>状态</th><th>成员组成</th><th>核心场景</th></tr></thead>
+        <tbody>
+          <tr><td>🎨 跨境商品视觉工作室</td><td><span class="badge badge-green">● 已上线</span></td><td>小抠 · 小景 · 小模 · 小译</td><td>商品图批量本地化：抠图→换背景→换模特→译文</td></tr>
+          <tr><td>📊 亚马逊选品运营工作室</td><td><span class="badge badge-green">● 已上线</span></td><td>小采 · 小竞 · 小词 · 小报</td><td>新品选品调研：采集→竞品→关键词→决策报告</td></tr>
+          <tr><td>🌐 跨境商品本地化工作室</td><td><span class="badge badge-green">● 已上线</span></td><td>小译 · 小抠 · 小文 · 小审</td><td>商品全套本地化：图文翻译→文案本地化→合规审核</td></tr>
+          <tr><td>🛒 电商全球化工作室</td><td><span class="badge badge-orange">即将上线</span></td><td>—</td><td>覆盖更多平台与语种的全球化运营</td></tr>
+          <tr><td>🎬 短视频工作室</td><td><span class="badge badge-orange">即将上线</span></td><td>—</td><td>商品短视频批量生产与本地化</td></tr>
+          <tr><td>📈 品牌增长工作室</td><td><span class="badge badge-orange">即将上线</span></td><td>—</td><td>品牌内容生产、投放素材批量制作</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 解决方案 -->
+  <div class="page-block" id="solutions">
+    <div class="page-block-header">
+      <h3>💡 Practice <code>/practice</code></h3>
+      <span class="badge badge-green">● 已上线</span>
+    </div>
+    <div class="page-block-body">
+      <p><strong>页面定位：</strong>信任建立页。通过「精选预置方案」和「真实业务验证案例」，让有具体业务场景的用户找到匹配方案，并相信它确实有效。</p>
+      <table>
+        <thead><tr><th>区块</th><th>用户获取的核心信息</th></tr></thead>
+        <tbody>
+          <tr><td><strong>精选预置方案</strong></td><td>3 张场景解决方案卡（确定性 IO 格式：输入→流程→交付），让用户清楚「给什么进去，得到什么出来」</td></tr>
+          <tr><td><strong>真实业务验证案例</strong></td><td>分类筛选的用例网格（跨境电商/内容创作/数据分析等），每个案例含具体任务描述和结果</td></tr>
+          <tr><td><strong>底部 CTA</strong></td><td>「没有你的场景？联系我们」→ /contact</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 定价 -->
+  <div class="page-block" id="pricing">
+    <div class="page-block-header">
+      <h3>💰 定价 <code>/pricing</code></h3>
+      <span class="badge badge-green">● 已上线</span>
+    </div>
+    <div class="page-block-body">
+      <p><strong>页面定位：</strong>购买决策页。帮助用户选择最适合的套餐，降低选择焦虑，推动付费转化。</p>
+      <table>
+        <thead><tr><th>区块</th><th>用户获取的核心信息</th></tr></thead>
+        <tbody>
+          <tr><td><strong>四档套餐对比</strong></td><td>试用版（免费，14天）/ 轻量版（¥99/月）/ 专业版（¥599/月，推荐）/ 企业版（定制），清晰列出各档差异：数字员工数、月度积分额度、并行任务数、服务支持等级</td></tr>
+          <tr><td><strong>Token 透传说明</strong></td><td>可视化展示费用构成：席位费（固定）+ 积分 = AI 算力（1:1 透传、平台 0 加价），强调透明定价的差异化优势</td></tr>
+          <tr><td><strong>积分消耗参考</strong></td><td>常见任务的积分成本（翻试1张商品图=10积分、生成1份PPT=100积分），帮助用户评估实际使用量</td></tr>
+          <tr><td><strong>加量包（PAYG）</strong></td><td>对所有注册用户开放，无需订阅即可购买；三档：¥99/5,000积分 · ¥249/15,000积分 · ¥699/50,000积分，永不过期</td></tr>
+          <tr><td><strong>FAQ</strong></td><td>关于积分计算、升降级、年付优惠、Token 透传逻辑等常见问题</td></tr>
+        </tbody>
+      </table>
+      <h4>套餐设计逻辑</h4>
+      <ul>
+        <li>试用版：3个数字员工 + 3,000积分体验额度，14天到期，无需绑定信用卡</li>
+        <li>轻量版：独立站个人卖家和小团队入门首选，1个数字员工 + 10,000积分/月</li>
+        <li>专业版：初创团队和成长期卖家，5个数字员工 + 40,000积分/月 + 优先算力 + 工作流编排 + 客户成功支持</li>
+        <li>企业版：中大型出海企业，无限额度 + 私有化部署 + 双轨合规 + SLA 99.9% + 定制数字员工开发</li>
+      </ul>
+      <h4>Token 费用透传或制</h4>
+      <ul>
+        <li>席位费覆盖平台功能、工作室、数据安全等服务成本</li>
+        <li>积分消耗按 AI 模型官方 Token 价格 1:1 直接透传，平台不加价</li>
+        <li>1 积分 ≈ ¥0.01，商品图翻试10积分、PPT生成100积分、短剧译刱50集500积分</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Chat -->
+  <div class="page-block" id="chat">
+    <div class="page-block-header">
+      <h3>💬 对话体验 <code>/chat</code></h3>
+      <span class="badge badge-blue">Demo 阶段</span>
+    </div>
+    <div class="page-block-body">
+      <p><strong>页面定位：</strong>产品核心体验页（当前为 Mock Demo）。用户在此体验「通过自然语言对话驱动工作室完成任务」的完整流程。是注册转化的关键体验节点。</p>
+      <table>
+        <thead><tr><th>区块</th><th>功能说明</th></tr></thead>
+        <tbody>
+          <tr><td><strong>左侧边栏</strong></td><td>工作室切换列表（置顶 5 个工作室）+ 员工列表 + 历史会话记录</td></tr>
+          <tr><td><strong>中间对话区</strong></td><td>与工作室对话，输入任务描述，查看小迪的思考过程（深度思考气泡）、多员工编排进度、最终交付结果</td></tr>
+          <tr><td><strong>右侧知识面板</strong></td><td>工作室知识库 / 共享记忆 / 技能列表，展示工作室的积累深度</td></tr>
+          <tr><td><strong>URL 深链</strong></td><td>从 /studios 页面点击「试一试」可通过 <code>?studio=xxx</code> 参数直接跳入对应工作室</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box blue">⚙️ 一期状态：当前为 Mock 数据演示，展示交互流程与 UI。二期目标接入真实 AI 模型，实现真正可用的对话工作台。</div>
+    </div>
+  </div>
+
+  <!-- 员工详情页 -->
+  <div class="page-block" id="agent-detail">
+    <div class="page-block-header">
+      <h3>📋 员工详情页 <code>/agents/:slug</code></h3>
+      <span class="badge badge-orange">部分上线（仅小译）</span>
+    </div>
+    <div class="page-block-body">
+      <p><strong>页面定位：</strong>单个数字员工的完整介绍页，类似「员工名片」。帮助用户深度了解一个员工的能力、工作流程、适用场景，并完成试用。</p>
+      <table>
+        <thead><tr><th>标准模块</th><th>内容说明</th></tr></thead>
+        <tbody>
+          <tr><td><strong>员工工牌</strong></td><td>员工名、职位、状态（在线/忙碌）、技能标签</td></tr>
+          <tr><td><strong>能力说明</strong></td><td>这名员工能做什么、不能做什么、适用场景</td></tr>
+          <tr><td><strong>工作流展示</strong></td><td>任务执行步骤（Input → 处理过程 → Output），明确 IO 格式</td></tr>
+          <tr><td><strong>试一试入口</strong></td><td>上传文件/输入参数即可体验，零门槛感知价值</td></tr>
+          <tr><td><strong>所属工作室</strong></td><td>该员工在哪些工作室中服务，提升工作室认知</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box blue">⚙️ 一期仅完成小译（/agents/xiaoyi）的详情页，其余 9 名员工的详情页在二期建设。</div>
+    </div>
+  </div>
+
+  <!-- 注册页 -->
+  <div class="page-block" id="signup">
+    <div class="page-block-header">
+      <h3>✉️ 注册 <code>/signup</code></h3>
+      <span class="badge badge-green">● 已上线</span>
+    </div>
+    <div class="page-block-body">
+      <p><strong>页面定位：</strong>用户账户创建入口，通过邮箱验证码三步流程确保账户真实性，注册完成后直接跳转仪表盘。</p>
+      <h4>三步注册流程</h4>
+      <div class="journey-flow">
+        <div class="journey-step"><div class="step-num">STEP 1</div><div class="step-name">信息填写</div><div class="step-desc">邮箱/姓名/公司/密码，点击「创建账户」</div></div>
+        <div class="journey-step"><div class="step-num">STEP 2</div><div class="step-name">邮箱验证</div><div class="step-desc">6位验证码输入，60秒倒计时重发</div></div>
+        <div class="journey-step"><div class="step-num">STEP 3</div><div class="step-name">注册完成</div><div class="step-desc">成功提示，自动跳转 /dashboard</div></div>
+      </div>
+      <h4>交互细节</h4>
+      <ul>
+        <li>验证码输入框：6格独立输入，自动跳格；支持整段粘贴自动填充</li>
+        <li>重发按钮：60秒倒计时，到期可重新发送</li>
+        <li>Mock 状态：任意6位数字均可通过验证（演示用）</li>
+        <li>注册成功后进入 14 天专业版免费试用期，仪表盘展示剩余天数</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 用户仪表盘 -->
+  <div class="page-block" id="dashboard">
+    <div class="page-block-header">
+      <h3>🗂️ 用户仪表盘 <code>/dashboard</code></h3>
+      <span class="badge badge-green">● 已上线</span>
+    </div>
+    <div class="page-block-body">
+      <p><strong>页面定位：</strong>用户登录后的核心工作区，集中展示账户状态、用量数据、账单信息。采用左侧固定导航 + 主内容区的嵌套布局（React Router Outlet）。</p>
+      <h4>子页面结构</h4>
+      <table>
+        <thead><tr><th>路由</th><th>页面名</th><th>核心内容</th></tr></thead>
+        <tbody>
+          <tr><td><code>/dashboard</code></td><td><strong>总览</strong></td><td>欢迎语 + 试用期横幅（升级提醒）+ 每日积分进度条 + 快速启动工作室入口 + 最近任务列表</td></tr>
+          <tr><td><code>/dashboard/usage</code></td><td><strong>用量统计</strong></td><td>每日积分柱状图 + 积分消耗分布（按员工维度）+ 使用明细列表</td></tr>
+          <tr><td><code>/dashboard/billing</code></td><td><strong>费用与账单</strong></td><td>当前套餐信息 + 积分余额 + 升级/续费按钮（→ /checkout）+ 历史账单列表</td></tr>
+          <tr><td><code>/dashboard/account</code></td><td><strong>账户设置</strong></td><td>个人信息表单 + 修改密码 + 危险操作区（注销账号）</td></tr>
+        </tbody>
+      </table>
+      <h4>布局规范</h4>
+      <ul>
+        <li>左侧导航固定 240px，包含4个路由入口 + 用户信息区 + 退出按钮</li>
+        <li><code>/dashboard</code> 和 <code>/checkout</code> 属于 FULLSCREEN_ROUTES，隐藏顶部 Navbar 和 Footer</li>
+        <li>Mock 用户数据在 DashboardLayout.tsx 中统一维护并导出（<code>export const MOCK_USER</code>）</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 支付结算 -->
+  <div class="page-block" id="checkout">
+    <div class="page-block-header">
+      <h3>💳 支付结算 <code>/checkout</code></h3>
+      <span class="badge badge-green">● 已上线</span>
+    </div>
+    <div class="page-block-body">
+      <p><strong>页面定位：</strong>订阅付费的结算页，支持三种套餐与积分加量包的购买，三步完成从确认到支付。</p>
+      <h4>三步支付流程</h4>
+      <div class="journey-flow">
+        <div class="journey-step"><div class="step-num">STEP 1</div><div class="step-name">确认订单</div><div class="step-desc">套餐信息、优惠码输入、价格汇总</div></div>
+        <div class="journey-step"><div class="step-num">STEP 2</div><div class="step-name">选择付款</div><div class="step-desc">微信二维码 / 支付宝二维码 / 银行卡</div></div>
+        <div class="journey-step"><div class="step-num">STEP 3</div><div class="step-name">支付成功</div><div class="step-desc">订单确认 + 跳转仪表盘</div></div>
+      </div>
+      <h4>套餐参数</h4>
+      <table>
+        <thead><tr><th>参数（URL <code>?plan=</code>）</th><th>套餐名</th><th>价格</th></tr></thead>
+        <tbody>
+          <tr><td><code>lite</code></td><td>轻量版</td><td>¥99/月</td></tr>
+          <tr><td><code>pro</code>（默认）</td><td>专业版</td><td>¥599/月</td></tr>
+          <tr><td><code>topup</code></td><td>积分加量包</td><td>¥99起</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>优惠码 <code>DI10</code>：享 9 折优惠</li>
+        <li>入口：定价页各套餐 CTA、仪表盘费用页「升级/续费」按钮</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 开放平台 -->
+  <div class="page-block" id="platform">
+    <div class="page-block-header">
+      <h3>🚀 开放平台 <code>/platform</code></h3>
+      <span class="badge badge-green">● 已上线</span>
+    </div>
+    <div class="page-block-body">
+      <p><strong>页面定位：</strong>开发者与合作伙伴递契入口。向开发者、服务商、行业专家下发生态共建邀请，展示三层开放能力和早期合作计划。</p>
+      <table>
+        <thead><tr><th>区块</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Hero</strong></td><td>开放共建主题文案 + 双 CTA（申请早期合作 / 联系平台团队）</td></tr>
+          <tr><td><strong>三层生态卡片</strong></td><td>Agent 开发者（招募中）/ Studio 工作室（即将开放）/ Practice 实践库（开放投稿），各附状态徐签和适合角色</td></tr>
+          <tr><td><strong>加入理由</strong></td><td>触达规模、按调用量分成、官方认证 + 流量扶持、SDK 与文档支持</td></tr>
+          <tr><td><strong>早期合作计划 CTA</strong></td><td>限时 50 个名额，带候补名单机制，指向 /contact?intent=partner</td></tr>
+          <tr><td><strong>FAQ</strong></td><td>SDK 开放时间、Revenue Share 比例、认证流程、系统接入方式</td></tr>
+        </tbody>
+      </table>
+      <h4>开放节奏（三层优先级）</h4>
+      <ul>
+        <li>第一层（Agent SDK）：技术能力开放，第三方开发者接入，将专业资源封装为数字员工 — <strong>当前招募中</strong></li>
+        <li>第二层（Studio 模板）：行业配置开放，服务商共献工作室模板 — <strong>即将开放</strong></li>
+        <li>第三层（Practice 实践）：内容生态开放，社区投稿已验证出海打法 — <strong>开放投稿</strong></li>
+      </ul>
+      <h4>页面入口</h4>
+      <ul>
+        <li>导航栏：Workforce / Studios / Practice / Pricing / <strong>Platform</strong> / Contact</li>
+        <li>内容预告入口：/agents 底部 CTA 次要文案链接、/studios 即将上线卡片中的合作伙伴引导卡、/practice 底部 CTA 实践贡献入口</li>
+        <li>Footer Company 栏有 Platform 链接</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 生态合作 -->
+  <div class="page-block" id="ecosystem">
+    <div class="page-block-header">
+      <h3>🌐 生态合作 <code>/ecosystem</code></h3>
+      <span class="badge badge-green">● 已上线</span>
+    </div>
+    <div class="page-block-body">
+      <p><strong>页面定位：</strong>di-matrix × TokenOcean 联合落地页，面向渠道伙伴和关注基础设施的客户，说明双方在算力供应链上的合作关系与技术体系。</p>
+      <h4>区块结构</h4>
+      <table>
+        <thead><tr><th>区块</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Hero</strong></td><td>双品牌标识 di-matrix × TokenOcean + 三层架构示意（用户 → di-matrix → TokenOcean）</td></tr>
+          <tr><td><strong>协作流程四步</strong></td><td>企业提需求 → di-matrix Agent 处理 → TokenOcean 提供算力 → 结果交付</td></tr>
+          <tr><td><strong>di-matrix 能力区</strong></td><td>各工作室与员工能力展示</td></tr>
+          <tr><td><strong>TokenOcean 基础设施区</strong></td><td>四大产品线：Token Gateway / Cloud & GPU / IDC Finder / Benchmarks（含颜色标识与产品描述）</td></tr>
+          <tr><td><strong>全球网络数据</strong></td><td>30+ 节点、5 大洲、BGP 多运营商等基础设施数据</td></tr>
+          <tr><td><strong>算力伙伴入口</strong></td><td>4 类合作入口（算力供应/渠道分发/API 集成/联合营销）</td></tr>
+          <tr><td><strong>双向 CTA</strong></td><td>「开始使用 di-matrix」+ 「了解 TokenOcean 算力」两个并排入口</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box blue">🔗 外部链接：TokenOcean 相关跳转至 <code>tokenocean.net</code>（英文）和 <code>suanlihaiyang.com</code>（中文），均以 <code>target="_blank"</code> 外链呈现，不做 iframe 嵌入。</div>
+    </div>
+  </div>
+
+  <!-- 联系我们 -->
+  <div class="page-block" id="contact">
+    <div class="page-block-header">
+      <h3>📞 联系我们 <code>/contact</code></h3>
+      <span class="badge badge-green">● 已上线</span>
+    </div>
+    <div class="page-block-body">
+      <p><strong>页面定位：</strong>多意图的商务转化页，覆盖订阅咨询、企业定制、候补等待、其他需求四种场景。</p>
+      <table>
+        <thead><tr><th>意图参数（<code>?intent=</code>）</th><th>来源入口</th><th>页面展示重点</th></tr></thead>
+        <tbody>
+          <tr><td><code>subscribe</code>（订阅咨询）</td><td>定价页 CTA</td><td>选择套餐确认、填写联系方式</td></tr>
+          <tr><td><code>enterprise</code>（企业定制）</td><td>定价页企业版、员工目录底部</td><td>业务场景描述、团队规模、定制需求</td></tr>
+          <tr><td><code>waitlist</code>（候补名单）</td><td>即将上线工作室卡片</td><td>登记感兴趣的工作室、联系方式</td></tr>
+          <tr><td><code>other</code>（其他咨询）</td><td>首页 CTA、各页面底部</td><td>自由描述需求</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ─── 五、浏览故事线 ─── -->
+  <h2 id="browse-story">五、用户浏览故事线</h2>
+
+  <p>官网的信息架构按「认知→理解→信任→行动」四个阶段递进设计，用户在不同阶段获取不同层次的信息：</p>
+
+  <div class="card">
+    <div class="card-title">阶段一：认知建立（首页）</div>
+    <div class="card-desc">
+      用户第一次看到官网，需要在 10 秒内回答「这是什么」。<br/>
+      <strong>叙事路径：</strong>Hero 员工工牌轮播（具象感知有哪些员工）→ 一句话价值主张（「把数字员工请进团队」）→ 快速 CTA（试用/定价）<br/>
+      <strong>目标：</strong>用户明白「这是一个给跨境卖家用的AI员工平台」
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">阶段二：深度理解（员工目录 + 工作室）</div>
+    <div class="card-desc">
+      感兴趣的用户开始探索「具体能做什么」。<br/>
+      <strong>叙事路径（路径A）：</strong>进入 /agents → 按分类浏览 → 找到感兴趣的员工 → 点击「查看详情」→ 小译详情页 → 「试一试」<br/>
+      <strong>叙事路径（路径B）：</strong>进入 /studios → 看 LiveDemo（一句话→交付过程动画）→ 浏览3个工作室 → 点击「试一试」→ /chat 体验<br/>
+      <strong>目标：</strong>用户找到1-2个与自己业务高度匹配的场景，产生「这个对我有用」的判断
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">阶段三：信任建立（解决方案 + 首页证言）</div>
+    <div class="card-desc">
+      用户开始考虑「它真的有效吗？别人用过吗？」<br/>
+      <strong>叙事路径：</strong>浏览 /practice 真实案例 → 查看精选预置方案的 IO 格式（可量化的交付承诺）→ 回首页看用户证言 → 查看对比表（vs. 招人/外包）<br/>
+      <strong>目标：</strong>打消疑虑，建立「这个平台专业可靠，值得尝试」的信心
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">阶段四：购买决策（定价页 + 联系我们）</div>
+    <div class="card-desc">
+      用户已有意愿，需要确认「多少钱、值不值、怎么开始」。<br/>
+      <strong>叙事路径：</strong>进入 /pricing → 对比三档套餐 → 看积分消耗参考（计算 ROI）→ 点击「立即订阅」→ /contact?intent=subscribe → 填写信息<br/>
+      <strong>目标：</strong>完成付费意向，进入销售转化流程
+    </div>
+  </div>
+
+  <!-- ─── 六、用户转化旅程 ─── -->
+  <h2 id="user-journey">六、用户转化旅程（完整流程）</h2>
+
+  <p>从流量入口到成为付费用户，用户经历以下完整旅程：</p>
+
+  <div class="journey-flow">
+    <div class="journey-step"><div class="step-num">STEP 1</div><div class="step-name">发现</div><div class="step-desc">SEO / 社交媒体 / 口碑推荐</div></div>
+    <div class="journey-step"><div class="step-num">STEP 2</div><div class="step-name">认知</div><div class="step-desc">首页建立第一印象</div></div>
+    <div class="journey-step"><div class="step-num">STEP 3</div><div class="step-name">探索</div><div class="step-desc">员工目录 / 工作室</div></div>
+    <div class="journey-step"><div class="step-num">STEP 4</div><div class="step-name">体验</div><div class="step-desc">试一试 / Chat Demo</div></div>
+    <div class="journey-step"><div class="step-num">STEP 5</div><div class="step-name">注册</div><div class="step-desc">14 天免费试用</div></div>
+    <div class="journey-step"><div class="step-num">STEP 6</div><div class="step-name">付费</div><div class="step-desc">基础版 / 专业版</div></div>
+    <div class="journey-step"><div class="step-num">STEP 7</div><div class="step-name">深化</div><div class="step-desc">企业版 / 定制</div></div>
+  </div>
+
+  <ul class="flow-list" style="margin-top:24px;">
+    <li>
+      <div class="flow-num">1</div>
+      <div class="flow-content">
+        <div class="title">流量发现</div>
+        <div class="desc">通过 SEO（「亚马逊图片本地化」「电商图片翻译」等关键词）、社交媒体（小红书/微博）、行业社群口碑，或直接搜索品牌名进入官网。</div>
+      </div>
+    </li>
+    <li>
+      <div class="flow-num">2</div>
+      <div class="flow-content">
+        <div class="title">首页认知（停留 < 2 分钟）</div>
+        <div class="desc">浏览 Hero 区（员工工牌轮播 + 价值主张）→ 快速滚动核心卖点与对比表 → 判断「这个可能适合我」或「不感兴趣离开」。<br/><strong>关键决策点：</strong>是否点击 Hero 区 CTA（「免费试用」或「查看定价」）。</div>
+      </div>
+    </li>
+    <li>
+      <div class="flow-num">3</div>
+      <div class="flow-content">
+        <div class="title">产品探索（停留 5–15 分钟）</div>
+        <div class="desc">
+          感兴趣的用户进入深度探索阶段，通常有两条路径：<br/>
+          <strong>路径 A（员工导向）：</strong>/agents → 浏览「视觉与图像」分类 → 点击小译「查看详情」→ 试一试功能 → 体验图片翻译效果<br/>
+          <strong>路径 B（场景导向）：</strong>/studios → 观看 LiveDemo 动画 → 点击「试一试」→ 进入 /chat 体验工作室对话<br/>
+          <strong>关键决策点：</strong>是否完成「试一试」并感受到实际价值。
+        </div>
+      </div>
+    </li>
+    <li>
+      <div class="flow-num">4</div>
+      <div class="flow-content">
+        <div class="title">信任验证</div>
+        <div class="desc">浏览 /practice 的真实案例（「这个和我的业务很像！」）→ 看用户证言 → 查阅 FAQ 解答疑虑（数据安全/积分规则/退款政策）。</div>
+      </div>
+    </li>
+    <li>
+      <div class="flow-num">5</div>
+      <div class="flow-content">
+        <div class="title">注册试用（14 天免费）</div>
+        <div class="desc">进入 /signup → 填写邮箱/公司信息 → 激活账号 → 获得 14 天专业版权限体验。首次登录后进入仪表盘，引导选择感兴趣的工作室开始第一个任务。<br/><strong>转化目标：</strong>在试用期内完成至少 1 个完整任务，感受真实产出价值。</div>
+      </div>
+    </li>
+    <li>
+      <div class="flow-num">6</div>
+      <div class="flow-content">
+        <div class="title">付费转化</div>
+        <div class="desc">试用期到期前，系统提醒续费 → 用户进入 /pricing 选择套餐 → 个人/小团队选择基础版（¥299/月），成长期团队选择专业版（¥999/月）→ 完成支付。<br/><strong>关键节点：</strong>客户成功经理在试用期第 10 天主动跟进（专业版用户有专属CSM）。</div>
+      </div>
+    </li>
+    <li>
+      <div class="flow-num">7</div>
+      <div class="flow-content">
+        <div class="title">企业升级 / 定制</div>
+        <div class="desc">规模扩大的团队或有特殊需求（私有化部署/定制员工/行业专属工作室）时，通过 /contact?intent=enterprise 联系销售，进入企业版谈判流程。<br/><strong>典型路径：</strong>专业版用户使用 3–6 个月 → 业务量增长 → 积分不足 → 了解企业版 → 联系销售。</div>
+      </div>
+    </li>
+    <li>
+      <div class="flow-num">8</div>
+      <div class="flow-content">
+        <div class="title">口碑裂变</div>
+        <div class="desc">满意的客户在行业社群（跨境卖家群/雨果网/万邑通社区）分享使用经验，带来新的流量入口，完成增长飞轮。</div>
+      </div>
+    </li>
+  </ul>
+
+  <h3>关键转化节点汇总</h3>
+  <table>
+    <thead><tr><th>节点</th><th>触发位置</th><th>目标行动</th><th>转化指标</th></tr></thead>
+    <tbody>
+      <tr><td>首页主 CTA</td><td>Hero 区、底部区</td><td>点击「免费试用 14 天」→ 注册</td><td>访客→注册转化率</td></tr>
+      <tr><td>工作室「试一试」</td><td>/studios 工作室卡片</td><td>进入 /chat 体验对话</td><td>工作室点击率、会话启动率</td></tr>
+      <tr><td>员工「试一试」</td><td>/agents 卡片、员工详情页</td><td>上传文件完成体验</td><td>体验完成率</td></tr>
+      <tr><td>定价页 CTA</td><td>/pricing 各档套餐</td><td>点击「立即订阅」→ 联系</td><td>定价页→联系转化率</td></tr>
+      <tr><td>企业版 CTA</td><td>/pricing 企业版、员工目录底部</td><td>点击「联系销售」→ 留资</td><td>企业询盘量</td></tr>
+      <tr><td>候补名单</td><td>即将上线工作室</td><td>填写邮箱等待通知</td><td>候补列表增长</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ─── 七、分期建设计划 ─── -->
+  <h2 id="phase">七、分期建设计划</h2>
+
+  <div class="phase-block phase-1">
+    <div class="phase-title">🟣 一期（已完成）——主流程跑通，故事线完整</div>
+    <p style="color:#3730A3;font-size:13px;margin-bottom:12px;">当前已上线 di-matrix-website.vercel.app，覆盖完整的用户认知→探索→决策故事线。</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div>
+        <strong style="font-size:12px;color:#4338CA;">已完成页面</strong>
+        <ul style="margin-top:6px;font-size:13px;color:#3730A3;">
+          <li>首页（Hero + 卖点 + 对比 + 三步 + 证言 + FAQ）</li>
+          <li>员工目录（10名员工，3个新分类）</li>
+          <li>工作室（3个正式 + 3个即将上线 + LiveDemo）</li>
+          <li>解决方案（精选方案 + 用例网格）</li>
+          <li>定价页（三档套餐 + 积分说明）</li>
+          <li>对话体验（Chat Demo，Mock数据）</li>
+          <li>小译员工详情页（含试一试）</li>
+          <li>联系我们（多意图表单）</li>
+        </ul>
+      </div>
+      <div>
+        <strong style="font-size:12px;color:#4338CA;">一期已知缺口</strong>
+        <ul style="margin-top:6px;font-size:13px;color:#3730A3;">
+          <li>其余 9 名员工无详情页（点击只跳首页）</li>
+          <li>Chat 为 Mock，无真实 AI 后端</li>
+          <li><s style="color:var(--ink-muted);">无用户注册/登录/仪表盘</s> <span class="badge badge-green" style="font-size:10px;">✓ 已完成</span>（/signup 三步注册 + /dashboard 四子页）</li>
+          <li>工作室详情页（/studios/:id）无内容</li>
+          <li>无博客/内容中心（SEO 积累薄弱）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase-block phase-2">
+    <div class="phase-title">🟢 二期（建议 Q3 2026）——产品可用化 + 用户系统</div>
+    <p style="color:#065F46;font-size:13px;margin-bottom:12px;">核心目标：让注册用户能完成真实任务，闭合从「看」到「用」的转化闭环。</p>
+    <table style="font-size:13px;">
+      <thead><tr><th style="background:#D1FAE5;">建设项</th><th style="background:#D1FAE5;">内容说明</th><th style="background:#D1FAE5;">优先级</th></tr></thead>
+      <tbody>
+        <tr><td><strong>用户注册/登录系统</strong></td><td>邮箱注册、OAuth（Google/GitHub）、14天试用激活流程</td><td>P0</td></tr>
+        <tr><td><strong>Chat 接入真实 AI</strong></td><td>对话工作台接入后端 AI 模型，从 Demo 变为真正可用的工作界面</td><td>P0</td></tr>
+        <tr><td><strong>其余 9 名员工详情页</strong></td><td>按标准模板完成小抠/小景/小模/小采/小竞/小词/小报/小文/小审的详情页与试用入口</td><td>P1</td></tr>
+        <tr><td><strong>3个正式工作室详情页</strong></td><td><code>/studios/visual</code> 等，展示工作室成员介绍、工作流详解、客户案例</td><td>P1</td></tr>
+        <tr><td><s style="color:var(--ink-muted);"><strong>用户仪表盘（基础版）</strong></s> <span class="badge badge-green" style="font-size:10px;">✓ 已完成</span></td><td>总览/用量统计/费用账单/账户设置 4 个子页已上线（Mock 数据）；二期目标接入真实数据 API</td><td>P1 → 转二期真实接入</td></tr>
+        <tr><td><strong>即将上线工作室正式发布</strong></td><td>短视频工作室、电商全球化工作室上线</td><td>P2</td></tr>
+        <tr><td><strong>博客/内容中心</strong></td><td>跨境电商工具指南、行业知识文章，积累 SEO 流量</td><td>P2</td></tr>
+        <tr><td><s style="color:var(--ink-muted);"><strong>支付集成（前端 Mock）</strong></s> <span class="badge badge-green" style="font-size:10px;">✓ 已完成</span></td><td>/checkout 支付页已上线（Mock 流程），三步支付、微信/支付宝/银行卡，优惠码 DI10；二期目标对接真实支付网关</td><td>P0 → 转二期真实对接</td></tr>
+        <tr><td><strong>小译「试一试」完整化</strong></td><td>当前试用为静态演示，二期接入真实 API，支持上传图片获得真实翻译结果</td><td>P1</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="phase-block phase-3">
+    <div class="phase-title">🟠 三期（建议 Q1 2027）——生态扩展 + 规模化增长</div>
+    <p style="color:#92400E;font-size:13px;margin-bottom:12px;">核心目标：构建增长飞轮，扩大用户规模，建立行业生态地位。</p>
+    <table style="font-size:13px;">
+      <thead><tr><th style="background:#FEF3C7;">建设项</th><th style="background:#FEF3C7;">内容说明</th></tr></thead>
+      <tbody>
+        <tr><td><strong>多语言官网</strong></td><td>英语版 + 日语版，覆盖目标出海市场（日本站卖家是核心客群），提升国际化获客能力</td></tr>
+        <tr><td><strong>开放平台 / API 文档</strong></td><td>为企业客户提供 API 接入文档，支持将 di-matrix 能力嵌入客户自有系统（ERP/OMS集成）</td></tr>
+        <tr><td><strong>客户案例库（深度）</strong></td><td>真实客户的完整使用案例（含前后数据对比），打造标杆效应，用于销售辅助和品牌传播</td></tr>
+        <tr><td><strong>品牌增长工作室发布</strong></td><td>短视频素材批量生产、投放创意工作室，覆盖更多业务场景</td></tr>
+        <tr><td><strong>合作伙伴生态页</strong></td><td>平台合作（Shopify/亚马逊服务商）、代理商招募，建立渠道生态</td></tr>
+        <tr><td><strong>用户社区</strong></td><td>跨境卖家交流社区，分享使用技巧、最佳实践，提升用户粘性和口碑传播</td></tr>
+        <tr><td><strong>ROI 计算器</strong></td><td>可交互的价值计算工具（输入：月处理图片量/当前外包成本 → 输出：使用di-matrix节省金额），强化购买理由</td></tr>
+        <tr><td><strong>Webhook / 自动化集成</strong></td><td>支持任务完成后自动推送到飞书/钉钉/Slack，融入企业工作流</td></tr>
+        <tr><td><strong>数字员工市场（UGC）</strong></td><td>允许第三方开发者发布专属 Agent，形成员工生态，扩展平台能力边界</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>分期里程碑总览</h3>
+  <table>
+    <thead><tr><th>阶段</th><th>时间</th><th>核心里程碑</th><th>关键指标</th></tr></thead>
+    <tbody>
+      <tr><td><strong>一期</strong></td><td>已完成</td><td>官网上线，品牌信息完整，用户故事线跑通</td><td>官网访问量、跳出率</td></tr>
+      <tr><td><strong>二期</strong></td><td>Q3 2026</td><td>产品真实可用，注册→试用→付费完整闭环</td><td>注册转化率、14天留存率、付费转化率</td></tr>
+      <tr><td><strong>三期</strong></td><td>Q1 2027</td><td>规模化获客，多语言覆盖，合作伙伴生态启动</td><td>月活用户数、ARPU、NPS</td></tr>
+    </tbody>
+  </table>
+
+  <hr/>
+  <p style="font-size:12px;color:var(--ink-muted);text-align:center;">di-matrix 官网设计说明 v1.2 · 最后更新 2026.06 · 本次更新：开放平台页 /platform 上线 / 导航加入 Platform 入口 / 定价改版（四档、Token 透传模块、PAYG 开放、积分统一月度池） / Agents、Studios、Practice 页面渐进入口优化</p>
+
+</main>
+</div>
+</body>
+</html>

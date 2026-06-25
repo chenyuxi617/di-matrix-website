@@ -1,0 +1,137 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* di-matrix.ai Brand Palette */
+    --agent: 220 100% 52%;
+    --agent-deep: 220 100% 40%;
+    --agent-glow: 220 100% 60%;
+    --dee: 16 65% 33%;
+    --dee-soft: 16 50% 45%;
+    --hk: 150 60% 26%;
+    --hk-soft: 150 50% 35%;
+    --purple: 275 50% 34%;
+    --purple-soft: 275 40% 45%;
+    --gold: 45 70% 50%;
+    --gold-soft: 45 60% 60%;
+
+    /* Backgrounds */
+    --dark: 240 24% 8%;
+    --dark-soft: 240 28% 14%;
+    --dark-card: 240 26% 16%;
+    --dark-line: 240 20% 22%;
+    --warm: 40 33% 97%;
+    --warm-soft: 40 20% 96%;
+    --warm-muted: 40 15% 92%;
+
+    /* Text */
+    --ink: 240 10% 10%;
+    --ink-soft: 240 5% 25%;
+    --ink-muted: 240 4% 45%;
+
+    /* shadcn base mappings */
+    --background: 40 33% 97%;
+    --foreground: 240 10% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 10%;
+    --primary: 220 100% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 40 20% 96%;
+    --secondary-foreground: 240 10% 10%;
+    --muted: 40 15% 92%;
+    --muted-foreground: 240 4% 45%;
+    --accent: 40 20% 96%;
+    --accent-foreground: 240 10% 10%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 40 15% 88%;
+    --input: 40 15% 88%;
+    --ring: 220 100% 52%;
+    --radius: 0.625rem;
+
+    /* Design Tokens */
+    --gradient-hero: linear-gradient(180deg, #FAFAF7 0%, #E9F0FF 100%);
+    --gradient-dark: linear-gradient(180deg, #1A1A2E 0%, #0F0F1A 100%);
+    --gradient-agent-card: linear-gradient(180deg, #FFFFFF 0%, #F5F8FF 100%);
+    --gradient-warm-gold: linear-gradient(180deg, #FCF5D9 0%, #F9F0C8 100%);
+    --shadow-agent: 0 8px 30px -8px hsl(var(--agent) / 0.35);
+    --shadow-card: 0 8px 30px rgba(24,23,21,0.07);
+    --shadow-elevated: 0 10px 40px -10px rgba(0,0,0,0.15);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .dark {
+    --background: 240 24% 8%;
+    --foreground: 40 33% 97%;
+    --card: 240 26% 16%;
+    --card-foreground: 40 33% 97%;
+    --popover: 240 26% 16%;
+    --popover-foreground: 40 33% 97%;
+    --primary: 220 100% 60%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 20% 18%;
+    --secondary-foreground: 40 33% 97%;
+    --muted: 240 20% 18%;
+    --muted-foreground: 240 10% 60%;
+    --accent: 240 20% 18%;
+    --accent-foreground: 40 33% 97%;
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 20% 22%;
+    --input: 240 20% 22%;
+    --ring: 220 100% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .gradient-hero {
+    background: var(--gradient-hero);
+  }
+  .gradient-dark {
+    background: var(--gradient-dark);
+  }
+  .gradient-agent-card {
+    background: var(--gradient-agent-card);
+  }
+  .font-display {
+    font-family: 'Manrope', system-ui, sans-serif;
+  }
+  .font-serif-sc {
+    font-family: 'Noto Serif SC', Georgia, serif;
+  }
+  .font-mono-jb {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+/* 员工工牌横向滚动动画 */
+@keyframes scroll-left {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
